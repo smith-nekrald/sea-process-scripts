@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+set -uexo pipefail
+
+script_path=`readlink -f "${BASH_SOURCE[0]}"`
+script_dir=`dirname "$script_path"`
+
+code_root=`readlink -f "$script_dir"/..`
+experiment_root="${code_root}/experiment"
+storage_root="$experiment_root/storage"
+export_root="${experiment_root}/export"
+
+for dataset_path in "$storage_root"/*/ 
+do
+    dataset=`basename "$dataset_path"` 
+    mkdir -p "$export_root"/images/"$dataset"/{behavior,box,convergence,predicted_obtained,timing}
+    "$script_dir"/img_make/predicted_obtained_plot.py -d "$storage_root/$dataset" -x "$export_root/images/$dataset/predicted_obtained/"  &
+    "$script_dir"/img_make/behavior_plot.py -d "$storage_root/$dataset" -x "$export_root/images/$dataset/behavior/"  &
+    "$script_dir"/img_make/box_performance_plot.py -d "$storage_root/$dataset" -x "$export_root/images/$dataset/box/"  &
+    "$script_dir"/img_make/convergence_plot.py -d "$storage_root/$dataset" -x "$export_root/images/$dataset/convergence/" & 
+    "$script_dir"/img_make/time_plot.py -d "$storage_root/$dataset" -x "$export_root/images/$dataset/timing/" &
+    wait
+done
+
+set +uexo

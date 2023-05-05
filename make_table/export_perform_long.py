@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+import os
+import sys
+import json
+import argparse
+
+from collections import OrderedDict
+
+import pandas as pd
+import docx
+
+from utils import pandas2docx
+from utils import rename_algo
+from utils import make_dataset_title
+
+
+def parse_arguments():
+    description = "Exports long performance from storage. \n"
+    parser = argparse.ArgumentParser(description)
+    parser.add_argument("-s", "--storage", type=str, required=True,
+            help="Path to storage")
+    parser.add_argument("-x", "--export", type=str, required=True,
+            help="Path to export place.")
+    parser.add_argument("-a", "--add_title",  action='store_true',
+            help="Add documentclass and etc.")
+    parser.add_argument("--only", type=str, default=None,
+            help="The only dataset to process.")
+    parser.add_argument("--format", choices=['tex', 'docx'],
+            required=True, help="Output Format.")
+    parser.add_argument("--limit", type=int, default=10,
+            help="Limit amount of sets to present.")
+    args = parser.parse_args()
+    return args
+
+
+def transform_launch_info(launch, args):
+    profit_result = OrderedDict()
+    other_result = OrderedDict()
+
+    counter = 0
+    for id_launch, obj in launch.items():
+        if type(obj) is str:
+            continue
+        counter += 1
+        if counter > args.limit:
+            break
+        for key, value in obj.items():
+            key = key.replace("empty_container", "empty")
+            key = key.replace("spot_market", "spot")
+            key = key.replace("allotment_market", "allotment")
+            result = other_result
+            if "profit" in key or "estimated" in key:
+                result = profit_result
+                value = float(value)
+            else:
+                value = int(value)
+            if key not in result:
+                result[key] = list()
+            result[key].append(value)
+
+    return profit_result, other_result
+
+
+def process_tex(args):
+    storage_path = os.path.abspath(args.storage)
+    export_path = os.path.abspath(args.export)
+
+    PEFRORMANCE_JSON = "performance.json"
+
+    out_file = open(export_path, "w")
+
+    if args.add_title:
+        out_file.write("\\documentclass[9pt]{extarticle}\n")
+        out_file.write("\\usepackage{booktabs,siunitx}\n")
+        out_file.write(
+                "\\usepackage[a4paper, left=3mm, top=3mm, bottom=3mm, right=3mm]{geometry}\n\n")
+        out_file.write("\\begin{document}\n\n")
+        out_file.write("\\footnotesize \n\n")
+
+    for dataset_name in os.listdir(storage_path):
+        if args.only is not None and dataset_name.strip() != args.only.strip():
+            continue
+        set_dir_path = os.path.join(storage_path, dataset_name)
+        if os.path.isdir(set_dir_path):
+            perform_json_path = os.path.join(set_dir_path, PEFRORMANCE_JSON)
+            for json_path in [perform_json_path]:
+                assert os.path.exists(json_path)
+                assert os.path.isfile(json_path)
+            perform_obj = json.load(open(perform_json_path), object_pairs_hook=OrderedDict)
+
+            for key, launch in perform_obj.items():
+                transformed_profit, transformed_other = transform_launch_info(launch, args)
+                launch_data_profit = pd.DataFrame.from_dict(transformed_profit)
+                launch_data_other = pd.DataFrame.from_dict(transformed_other)
+                launch_tex_profit = launch_data_profit.to_latex(float_format='% 4.2f')
+                launch_tex_other = launch_data_other.to_latex(float_format='% 4.2f')
+
+                out_file.write("\\footnotesize \n\n")
+                out_file.write("{ \\bf ")
+                key = rename_algo(key)
+                key = key.replace("<", " ")
+                key = key.replace(">", " ")
+                out_file.write("Dataset: {}\n\n".format(
+                    make_dataset_title(dataset_name)))
+                out_file.write("{} ".format(key.replace("_", "\_")))
+                out_file.write("}\n\n\n")
+
+                out_file.write(launch_tex_profit)
+                out_file.write("\n\n")
+                out_file.write("\\tiny \n\n")
+                out_file.write("\\begin{center}\n\n")
+                out_file.write(launch_tex_other)
+                out_file.write("\\end{center}\n\n")
+                out_file.write("\n\n")
+                out_file.write("\\pagebreak \n\n")
+
+    if args.add_title:
+        out_file.write("\n\\end{document}\n\n")
+    out_file.close()
+
+
+def process_docx(args):
+    storage_path = os.path.abspath(args.storage)
+    export_path = os.path.abspath(args.export)
+    PEFORMANCE_JSON = "performance.json"
+    doc = docx.Document()
+    for dataset_name in os.listdir(storage_path):
+        if args.only is not None and dataset_name.strip() != args.only.strip():
+            continue
+        set_dir_path = os.path.join(storage_path, dataset_name)
+        if os.path.isdir(set_dir_path):
+            perform_json_path = os.path.join(set_dir_path, PEFORMANCE_JSON)
+            for json_path in [perform_json_path]:
+                assert os.path.exists(json_path)
+                assert os.path.isfile(json_path)
+            perform_obj = json.load(open(perform_json_path), object_pairs_hook=OrderedDict)
+            for key, launch in perform_obj.items():
+                transformed_profit, transformed_other = transform_launch_info(launch, args)
+                launch_data_profit = pd.DataFrame.from_dict(
+                        transformed_profit)
+                launch_data_other = pd.DataFrame.from_dict(
+                        transformed_other)
+                pandas2docx(launch_data_profit, doc, 
+                        make_dataset_title(dataset_name), lvl=2)
+                pandas2docx(launch_data_other, doc)
+    doc.save(export_path)
+
+
+def main(args):
+    if args.format == 'tex':
+        process_tex(args)
+    elif args.format == 'docx':
+        process_docx(args)
+    else:
+        raise ValueError("Unknown format.")
+
+
+if __name__ == '__main__':
+    args = parse_arguments()
+    main(args)
+

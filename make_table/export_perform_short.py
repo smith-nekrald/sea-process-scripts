@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+import os
+import sys
+import json
+import argparse
+
+from collections import OrderedDict
+
+import pandas as pd
+import numpy as np
+
+import docx
+
+from utils import pandas2docx
+from utils import make_dataset_title
+from utils import rename_algo
+
+
+def parse_arguments():
+    description = "Exports perform short storage. \n"
+    parser = argparse.ArgumentParser(description)
+    parser.add_argument("-s", "--storage", type=str, required=True,
+            help="Path to storage")
+    parser.add_argument("-x", "--export", type=str, required=True,
+            help="Path to export place.")
+    parser.add_argument("-a", "--add_title",  action='store_true',
+            help="Add documentclass and etc.")
+    parser.add_argument("--only", type=str, default=None,
+            help="The only dataset to process.")
+    parser.add_argument("--format", choices=['tex', 'docx'],
+            required=True, help="Output Format.")
+    args = parser.parse_args()
+    return args
+
+
+def expand_summary(launch, result_count, result_profit, algo_name):
+    algo_name = rename_algo(algo_name)
+    ALGO_NAME = "algo_name"
+    for result in [result_count, result_profit]:
+        if ALGO_NAME not in result:
+            result[ALGO_NAME] = list()
+        result[ALGO_NAME].append(algo_name)
+
+    accumulator = OrderedDict()
+    for id_launch, obj in launch.items():
+        if type(obj) is str:
+            continue
+        for key, value in obj.items():
+            if "estimated" in key:
+                continue
+            key = key.replace("empty_container", "empty")
+            key = key.replace("spot_market", "spot")
+            key = key.replace("allotment_market", "allotment")
+            value = float(value)
+            if key not in accumulator:
+                accumulator[key] = list()
+            accumulator[key].append(value)
+
+    for key, array in accumulator.items():
+        if "estimated" in key:
+            continue
+        average = float(np.mean(np.array(array)))
+        result = result_profit
+        if "profit" not in key:
+            result = result_count
+        if key not in result:
+            result[key] = list()
+        result[key].append(average)
+
+
+def process_tex(args):
+    storage_path = os.path.abspath(args.storage)
+    export_path = os.path.abspath(args.export)
+
+    PEFRORMANCE_JSON = "performance.json"
+    out_file = open(export_path, "w")
+
+    if args.add_title:
+        out_file.write("\\documentclass[9pt]{extarticle}\n")
+        out_file.write("\\usepackage{booktabs,siunitx}\n")
+        out_file.write("\\usepackage[a4paper, left=3mm, top=3mm, bottom=3mm, right=3mm]{geometry}\n\n")
+        out_file.write("\\begin{document}\n\n")
+        out_file.write("\\scriptsize \n\n")
+
+
+    for dataset_name in os.listdir(storage_path):
+
+        if args.only is not None and dataset_name.strip() != args.only.strip():
+            continue
+
+        set_dir_path = os.path.join(storage_path, dataset_name)
+        if os.path.isdir(set_dir_path):
+            perform_json_path = os.path.join(set_dir_path, PEFRORMANCE_JSON)
+            for json_path in [perform_json_path]:
+                assert os.path.exists(json_path)
+                assert os.path.isfile(json_path)
+            perform_obj = json.load(open(perform_json_path), object_pairs_hook=OrderedDict)
+            result_cnt, result_prf = OrderedDict(), OrderedDict()
+
+            for key, launch in perform_obj.items():
+                key = rename_algo(key)
+                expand_summary(launch, result_cnt, result_prf, key)
+
+            pd_summary_cnt = pd.DataFrame.from_dict(result_cnt)
+            tex_summary_cnt = pd_summary_cnt.to_latex(float_format='% 4.2f')
+            pd_summary_prf = pd.DataFrame.from_dict(result_prf)
+            tex_summary_prf = pd_summary_prf.to_latex(float_format='% 4.2f')
+
+            out_file.write("\\scriptsize \n\n")
+            out_file.write(tex_summary_cnt)
+            out_file.write("\n\n")
+            out_file.write(tex_summary_prf)
+            out_file.write("\n\n")
+
+    if args.add_title:
+        out_file.write("\n\\end{document}\n\n")
+    out_file.close()
+
+
+def process_docx(args):
+    storage_path = os.path.abspath(args.storage)
+    export_path = os.path.abspath(args.export)
+
+    PEFRORMANCE_JSON = "performance.json"
+
+    doc = docx.Document()
+    for dataset_name in os.listdir(storage_path):
+
+        if args.only is not None and dataset_name.strip() != args.only.strip():
+            continue
+
+        set_dir_path = os.path.join(storage_path, dataset_name)
+        if os.path.isdir(set_dir_path):
+            perform_json_path = os.path.join(set_dir_path, PEFRORMANCE_JSON)
+            for json_path in [perform_json_path]:
+                assert os.path.exists(json_path)
+                assert os.path.isfile(json_path)
+            perform_obj = json.load(open(perform_json_path), object_pairs_hook=OrderedDict)
+            result_cnt, result_prf = OrderedDict(), OrderedDict()
+
+            for key, launch in perform_obj.items():
+                key = key.replace("<", "").replace(">", "").replace(
+                        "StrategicAlgorithm", "").replace(":", "")
+                expand_summary(launch, result_cnt, result_prf, key)
+
+            pd_summary_cnt = pd.DataFrame.from_dict(result_cnt)
+            pd_summary_prf = pd.DataFrame.from_dict(result_prf)
+            pandas2docx(pd_summary_cnt, doc,
+                    heading=make_dataset_title(dataset_name), lvl=2)
+            pandas2docx(pd_summary_prf, doc)
+
+    doc.save(export_path)
+
+
+def main(args):
+    if args.format == 'tex':
+        process_tex(args)
+    elif args.format == 'docx':
+        process_docx(args)
+    else:
+        raise ValueError("Unknown format.")
+
+
+if __name__ == '__main__':
+    args = parse_arguments()
+    main(args)
+

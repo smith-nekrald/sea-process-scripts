@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
+from typing import List
+from typing import Dict
+from typing import Any
+from typing import Tuple
+from typing import Optional
+
 import os
-import sys
-import json
 import argparse
+import logging
 
 import numpy as np
 import pandas as pd
@@ -19,23 +24,25 @@ from img_utils import general_argument_parse
 from img_utils import make_dataset_title
 
 
-def parse_arguments():
-    description = "Creates predicted vs obtained plot."
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Creates predicted vs obtained plot."
     return general_argument_parse(description)
 
 
-def expand_future(update_times, future_value, event_real_times):
-    full_future, full_times = [], []
+def expand_future(update_times: List[float], future_value: List[float],
+                  event_real_times: List[float]) -> Tuple[List[float], List[float]]:
+    full_future: List[float]; full_times: List[float]
+    full_future, full_times = list(), list()
+    idx: int = 0
+    next_time: float = -1e100
+    this_value: float = future_value[0]
 
-    idx = 0
-    next_time = -1e100
-    this_value = future_value[0]
-
+    real_time: float
     for real_time in event_real_times:
         while real_time >= next_time:
             if idx + 1 < len(update_times):
                 this_value = future_value[idx]
-                next_time  = update_times[idx + 1]
+                next_time = update_times[idx + 1]
                 idx += 1
             elif idx + 1 == len(update_times):
                 this_value = future_value[idx]
@@ -50,10 +57,14 @@ def expand_future(update_times, future_value, event_real_times):
     return full_times, full_future
 
 
-def filter_future(future_times, future_values):
+def filter_future(future_times: Optional[List[float]], future_values: Optional[List[float]]
+                  ) -> Tuple[Optional[List[float]], Optional[List[float]]]:
     if future_times is None or future_values is None:
         return None, None
-    res_times, res_values = [], []
+    res_times: List[float]
+    res_values: List[float]
+    res_times, res_values = list(), list()
+    time: float; value: float
     for time, value in zip(future_times, future_values):
         if value < 1e30:
             res_times.append(time)
@@ -63,65 +74,61 @@ def filter_future(future_times, future_values):
     return res_times, res_values
 
 
-def main(args):
-    TRG_JSON = 'eval_stats.json'
+def main(args: argparse.Namespace) -> None:
+    TRG_JSON: str = 'eval_stats.json'
+    summary: Dict[str, Any]; dataset_name: str; export_path: str
     summary, dataset_name, export_path = read_summary(args, TRG_JSON)
 
     if summary is None:
-        print("Summary not found!")
+        logging.error("Summary not found!")
         return
 
-    # Putting information to a Data Structure.
-    algo2future = OrderedDict() # algo -> (vals, times)
-    algo2past   = OrderedDict() # algo -> (vals, times)
-    algo2sum    = OrderedDict() # algo -> (vals, times)
+    # Putting information to a Data Structure. Structure of each dict: algo -> (vals, times).
+    algo2future: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2past: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2sum: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2spot_profit_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2long_profit_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2spot_book_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2spot_taken_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2long_taken_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2empty_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
 
-    algo2spot_profit_now = OrderedDict() # algo -> (vals, times)
-    algo2long_profit_now = OrderedDict() # algo -> (vals, times)
-
-    algo2spot_book_now   = OrderedDict() # algo -> (vals, times)
-
-    algo2spot_taken_now  = OrderedDict() # algo -> (vals, times)
-    algo2long_taken_now  = OrderedDict() # algo -> (vals, times)
-
-    algo2empty_now = OrderedDict() # algo -> (vals, times)
-
-
-
+    algo_name: str; data: Dict[str, Any]
     for algo_name, data in summary.items():
-        algo = rename_algo(algo_name)
-        algo_story = data["algo_story"]
-        eval_story = data["eval_story"]
+        algo: str = rename_algo(algo_name)
+        algo_story: Dict[str, Any] = data["algo_story"]
+        eval_story: Dict[str, Any] = data["eval_story"]
 
-        real_times = eval_story["event_real_time"]
+        real_times: List[float] = eval_story["event_real_time"]
 
-        profit_now = eval_story["profit_now"]
+        profit_now: List[float] = eval_story["profit_now"]
         algo2past[algo] = (profit_now, real_times)
 
-        spot_profit_now = eval_story["spot_profit_now"]
+        spot_profit_now: List[float] = eval_story["spot_profit_now"]
         algo2spot_profit_now[algo] = (spot_profit_now, real_times)
-        long_profit_now = eval_story["allotment_profit_now"]
+        long_profit_now: List[float] = eval_story["allotment_profit_now"]
         algo2long_profit_now[algo] = (long_profit_now, real_times)
 
-        spot_bookings_now = eval_story["spot_bookings_count_now"]
+        spot_bookings_now: List[float] = eval_story["spot_bookings_count_now"]
         algo2spot_book_now[algo] = (spot_bookings_now, real_times)
 
-        spot_taken_now = eval_story["spot_container_count_now"]
+        spot_taken_now: List[float] = eval_story["spot_container_count_now"]
         algo2spot_taken_now[algo] = (spot_taken_now, real_times)
-        long_taken_now = eval_story["long_container_count_now"]
+        long_taken_now: List[float] = eval_story["long_container_count_now"]
         algo2long_taken_now[algo] = (long_taken_now, real_times)
 
-        empty_count_now = eval_story["empty_containers_count_now"]
+        empty_count_now: List[float] = eval_story["empty_containers_count_now"]
         algo2empty_now[algo] = (empty_count_now, real_times)
 
-        update_real_times = None
-        future_value = None
+        update_real_times: Optional[List[float]] = None
+        future_value: Optional[List[float]] = None
         if "event_time" in algo_story:
-            update_real_times = algo_story["event_time"]
+            update_real_times: List[float] = algo_story["event_time"]
         if "future_value" in algo_story:
-            future_value = algo_story["future_value"]
+            future_value: List[float] = algo_story["future_value"]
         elif "ipopt_future_value" in algo_story:
-            future_value = algo_story["ipopt_future_value"]
+            future_value: List[float] = algo_story["ipopt_future_value"]
 
         update_real_times, future_value = filter_future(update_real_times, future_value)
 
@@ -131,65 +138,55 @@ def main(args):
 
         if update_real_times is not None:
             assert len(update_real_times) == len(real_times)
+            idx: int
             for idx in range(len(real_times)):
                 assert real_times[idx] == update_real_times[idx]
             algo2future[algo] = (future_value, real_times)
-            arr_sum = np.array(future_value) + np.array(profit_now)
+            arr_sum: np.array = np.array(future_value) + np.array(profit_now)
             algo2sum[algo] = (arr_sum.tolist(), real_times)
 
     # Now logic corresponding to actual plots.
 
     # Part 1: Comparing all algorithms by a fixed parameter.
-    params = [algo2past,
-            algo2sum, algo2future,
-            algo2spot_profit_now, algo2long_profit_now,
-            algo2spot_book_now, algo2spot_taken_now,
-            algo2long_taken_now, algo2empty_now]
-
-    titles = ["Profit by Time",
-            "Profit+Estimation by Time", "Estimation by Time",
-            "Spot Profit by Time", "Allotment Profit by Time",
-            "Spot Bookings by Time", "Spot Taken by Time",
-            "Long Taken by Time", "Empty Count by Time"]
-
-    templates = ["profit_{}.png",
-            "sum_{}.png", "future_{}.png",
-            "spot_profit_{}.png", "allotment_profit_{}.png",
-            "spot_bookings_{}.png", "spot_taken_{}.png",
-            "allotment_taken_{}.png", "empty_{}.png"]
-
-    plot_algo_comparison(
-            params, titles, templates,
-            export_path, dataset_name)
+    params_fixed: List[Dict[str, Tuple[List[float], List[float]]]] = [
+        algo2past, algo2sum, algo2future, algo2spot_profit_now, algo2long_profit_now,
+        algo2spot_book_now, algo2spot_taken_now, algo2long_taken_now, algo2empty_now]
+    titles: List[str] = [
+        "Profit by Time", "Profit+Estimation by Time", "Estimation by Time",
+        "Spot Profit by Time", "Allotment Profit by Time", "Spot Bookings by Time",
+        "Spot Taken by Time", "Long Taken by Time", "Empty Count by Time"]
+    templates: List[str] = [
+        "profit_{}.png", "sum_{}.png", "future_{}.png", "spot_profit_{}.png",
+        "allotment_profit_{}.png", "spot_bookings_{}.png", "spot_taken_{}.png",
+        "allotment_taken_{}.png", "empty_{}.png"]
+    plot_algo_comparison(params_fixed, titles, templates, export_path, dataset_name)
 
     # Part 2: For each algorithm, drawing different curves on same plot.
     # 1: Past, Sum, Future
     # 2: Spot Profit, Long Profit
     # 3: Spot Taken, Long Taken, Empty Taken
-
-    algo_names = list(algo2past.keys())
+    algo_names: List[str] = list(algo2past.keys())
+    algo: str
     for algo in algo_names:
-        tuned_name = algo.replace("\n","_").replace(" ", "_")
-        templates = ["past_sum_future_{}_{}.png",
-                "spot_long_profit_{}_{}.png",
-                "spot_long_empty_taken_{}_{}.png"]
-        files = [item.format(dataset_name, tuned_name) for item in templates]
-        params = [
-                [algo2past[algo][0]],
-                [algo2spot_profit_now[algo][0], algo2long_profit_now[algo][0]],
-                [algo2spot_taken_now[algo][0], algo2long_taken_now[algo][0], algo2empty_now[algo][0]]
+        tuned_name: str = algo.replace("\n","_").replace(" ", "_")
+        templates: List[str] = ["past_sum_future_{}_{}.png",
+                                "spot_long_profit_{}_{}.png",
+                                "spot_long_empty_taken_{}_{}.png"]
+        files: List[str] = [item.format(dataset_name, tuned_name) for item in templates]
+        params: List[List[List[float]]] = [
+            [algo2past[algo][0]],
+            [algo2spot_profit_now[algo][0], algo2long_profit_now[algo][0]],
+            [algo2spot_taken_now[algo][0], algo2long_taken_now[algo][0], algo2empty_now[algo][0]]
         ]
-        index = algo2past[algo][1]
-        columns = [
-                [ "Past Value" ],
-                [ "Spot Profit", "Long Profit" ],
-                [ "Spot Taken",  "Long Taken", "Empty Taken"]
-        ]
-        title_templates = [ "Past, Sum, Future Values \n {} \n {}",
-            "Spot and Long Profit \n {} \n {}",
-            "Spot-Long-Empty Taken \n {} \n {}" ]
-        titles = [item.format(make_dataset_title(dataset_name), tuned_name) for item in title_templates]
-
+        index: Any = algo2past[algo][1]
+        columns: List[List[str]] = [["Past Value"], ["Spot Profit", "Long Profit"],
+                                    ["Spot Taken",  "Long Taken", "Empty Taken"]]
+        title_templates: List[str] = [
+            "Past, Sum, Future Values \n {} \n {}", "Spot and Long Profit \n {} \n {}",
+            "Spot-Long-Empty Taken \n {} \n {}"]
+        titles: List[str] = [
+            item.format(make_dataset_title(dataset_name), tuned_name) for item in title_templates]
+        algo: str
         if algo in algo2future:
             params[0].append(algo2future[algo][0])
             columns[0].append("Future Value")
@@ -199,10 +196,13 @@ def main(args):
         plot_algo_properties(params, index, columns, titles, files, export_path)
 
 
-def plot_algo_properties(params, index, columns, titles, files, export_path):
+def plot_algo_properties(params: List[List[List[float]]], index: Any,
+                         columns: List[List[str]], titles: List[str],
+                         files: List[str], export_path: str) -> None:
+    data: List[List[float]]; cols: List[str]; title: str; png: str
     for data, cols, title, png in zip(params, columns, titles, files):
-        wide_df = pd.DataFrame(np.array(data).T, index, cols)
-        ax = sns.lineplot(data=wide_df, dashes=False)
+        wide_df: pd.DataFrame = pd.DataFrame(np.array(data).T, index, cols)
+        ax: Any = sns.lineplot(data=wide_df, dashes=False)
         ax.set_xlabel("Time from start (in days)")
         ax.set_ylabel("Amount")
         plt.title(title)
@@ -211,20 +211,22 @@ def plot_algo_properties(params, index, columns, titles, files, export_path):
         plt.clf()
 
 
-def plot_algo_comparison(
-        params, titles, templates, export_path, dataset_name):
+def plot_algo_comparison(params: List[Dict[str, Any]], titles: List[str],
+                         templates: List[str], export_path: str, dataset_name: str) -> None:
+    algo2stats: Dict[str, Any]; name: str; png: str
     for algo2stats, name, png in zip(params, titles, templates):
-        values = []
-        index = None
-        names = []
+        values: List[float] = list()
+        index: Any = None
+        names: List[str] = list()
+        algo: str; info: Any
         for algo, info in algo2stats.items():
             values.append(info[0])
             names.append(algo)
             index = info[1]
         if index is None:
             return
-        wide_df = pd.DataFrame(np.array(values).T, index, names)
-        ax = sns.lineplot(data=wide_df, dashes=False)
+        wide_df: pd.DataFrame = pd.DataFrame(np.array(values).T, index, names)
+        ax: Any = sns.lineplot(data=wide_df, dashes=False)
         plt.title(name + "\n{}".format(make_dataset_title(dataset_name)))
         ax.set_xlabel("Time from start (in days)")
         ax.set_ylabel("Amount")
@@ -235,6 +237,7 @@ def plot_algo_comparison(
 
 if __name__ == '__main__':
     config_seaborn(sns)
-    args = parse_arguments()
+    logging.basicConfig(level=logging.DEBUG)
+    args: argparse.Namespace = parse_arguments()
     main(args)
 

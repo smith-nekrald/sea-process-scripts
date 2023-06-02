@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
+from typing import Dict
+from typing import Any
+from typing import List
+from typing import Optional
+from collections import OrderedDict
+
 import os
-import sys
-import json
 import argparse
 
-import numpy as np
 import pandas as pd
-
 import seaborn as sns
 import matplotlib.pyplot as plt
-
-from collections import OrderedDict
 
 from img_utils import rename_algo
 from img_utils import read_summary
@@ -18,55 +18,46 @@ from img_utils import config_seaborn
 from img_utils import make_dataset_title
 from img_utils import general_argument_parse
 
-import pdb
 
-
-def parse_arguments():
-    description = "Creates plot comparing algo behavior on single market."
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Creates plot comparing algo behavior on single market."
     return general_argument_parse(description)
 
-def main(args):
-    TRG_JSON = 'performance.json'
+
+def main(args: argparse.Namespace) -> None:
+    TRG_JSON: str = 'performance.json'
+    summary: Dict[str, Any]; dataset_name: str; export_path: str
     summary, dataset_name, export_path = read_summary(args, TRG_JSON)
     if summary is None:
         print("Summary not found!")
         return
 
-    algo2full_profit = OrderedDict()
+    algo2full_profit: Dict[str, float] = OrderedDict()
+    algo2allotment_profit: Dict[str, float] = OrderedDict()
+    algo2spot_profit: Dict[str, float] = OrderedDict()
+    algo2taken_spot: Dict[str, float] = OrderedDict()
+    algo2taken_long: Dict[str, float] = OrderedDict()
+    algo2taken_empty: Dict[str, int] = OrderedDict()
+    algo2booked_spot: Dict[str, float] = OrderedDict()
+    algo2booked_long: Dict[str, float] = OrderedDict()
+    algorithms: List[str] = list()
 
-    algo2allotment_profit = OrderedDict()
-    algo2spot_profit = OrderedDict()
-
-    algo2taken_spot = OrderedDict()
-    algo2taken_long = OrderedDict()
-
-    algo2taken_empty = OrderedDict()
-
-    algo2booked_spot = OrderedDict()
-    algo2booked_long = OrderedDict()
-
-    algorithms = []
-
+    algo: str; stats: Dict[str, Any]
     for algo, stats in summary.items():
         algo = rename_algo(algo)
-        map_dict = stats["0"]
+        map_dict: Dict[str, Any] = stats["0"]
         assert "full_profit" in map_dict
         algo2full_profit[algo] = float(map_dict["full_profit"])
-
         algo2allotment_profit[algo] = float(map_dict["allotment_profit"])
         algo2spot_profit[algo] = float(map_dict["spot_profit"])
-
         algo2taken_spot[algo] = float(map_dict["spot_market_containers"])
-        algo2taken_long[algo] = float(
-               map_dict["allotment_market_containers"])
-       
+        algo2taken_long[algo] = float(map_dict["allotment_market_containers"])
         algo2taken_empty[algo] = int(map_dict["empty_container_sum"])
-
         algo2booked_spot[algo] = float(map_dict["bookings_spot"])
         algo2booked_long[algo] = float(map_dict["bookings_allotment"])
         algorithms.append(algo)
 
-    storage_feed = [
+    storage_feed: List[List[Dict[str, Any]]] = [
         [algo2full_profit],
         [algo2allotment_profit, algo2spot_profit],
         [algo2taken_spot, algo2taken_long],
@@ -76,7 +67,7 @@ def main(args):
         [algo2booked_long, algo2taken_long]
     ]
 
-    type_feed = [
+    type_feed: List[List[str]] = [
         ["Full Profit"],
         ["Allotment Profit", "Spot Profit"],
         ["Taken Spot", "Taken Allotment"],
@@ -86,7 +77,7 @@ def main(args):
         ["Booked Allotment", "Taken Allotment"]
     ]
 
-    save_templates = [
+    save_templates: List[str] = [
         'full_profit_compare_{}.png',
         'spot_vs_allotment_profit_{}.png',
         'taken_spot_vs_allotment_{}.png',
@@ -96,7 +87,7 @@ def main(args):
         'booked_vs_taken_allotment_{}.png'
     ]
 
-    title_templates = [
+    title_templates: List[str] = [
         'Full Profit \n {}',
         'Spot vs Allotment Profit \n {}',
         'Taken Containers: Spot vs Allotment \n {}',
@@ -106,30 +97,27 @@ def main(args):
         'Allotment Market: Booked vs Taken \n {}'
     ]
 
-    file_names = [ 
-            item.format(dataset_name) for item in save_templates 
-    ]
+    file_names: List[str] = [item.format(dataset_name) for item in save_templates]
+    plot_titles: List[str] = [item.format(make_dataset_title(dataset_name))
+                              for item in title_templates]
+    scales: List[Optional[str]] = ['log', 'log', None, None, None, None, None ]
 
-    plot_titles = [
-            item.format(make_dataset_title(dataset_name)) for item in title_templates
-    ]
-
-    scales = ['log', 'log', None, None, None, None, None ]
-
+    title: str; scale: Optional[str]; png: str;  types: List[str]; storages: List[Dict[str, Any]]
     for storages, types, png, scale, title in zip(
             storage_feed, type_feed, file_names, scales, plot_titles):
-        algo_list = []
-        amount_list = []
-        type_list = []
+        algo_list: List[str] = list()
+        amount_list: List[Any] = list()
+        type_list: List[str] = list()
+        algo: str
         for algo in algorithms:
+            stats: Dict[str, Any]; name: str
             for stats, name in zip(storages, types):
                 algo_list.append(algo)
                 type_list.append(name)
                 amount_list.append(stats[algo])
-        df = pd.DataFrame.from_dict({
-            'Algo' : algo_list,
-            'Amount' : amount_list,
-            'Type' : type_list})
+        df: pd.DataFrame = pd.DataFrame.from_dict({
+            'Algo': algo_list, 'Amount': amount_list, 'Type': type_list})
+        ax: Any
         if len(types) > 1:
             ax = sns.barplot(x='Algo', y='Amount', hue='Type', data=df)
         else:
@@ -144,6 +132,6 @@ def main(args):
 
 if __name__ == '__main__':
     config_seaborn(sns)
-    args = parse_arguments()
+    args: argparse.Namespace = parse_arguments()
     main(args)
 

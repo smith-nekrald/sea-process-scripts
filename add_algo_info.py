@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
+from typing import TextIO
+from typing import Dict
+from typing import Any
+from typing import Optional
+from typing import List
+from typing import Union
 
 import os
-import sys
 import argparse
 import json
 
@@ -14,58 +19,60 @@ import dateutil.parser
 import numpy as np
 
 
-def parse_arguments():
-    description = "Adds launch information."
-    parser = argparse.ArgumentParser(description)
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Adds launch information."
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
-            help="Path to the dataset folder inside logdir")
-    parser.add_argument("-s", "--storage", type=str, required=True,
-            help="Path to storage")
+            help="Path to the dataset folder inside logdir.")
+    parser.add_argument("-s", "--storage", type=str, required=True, help="Path to storage.")
     parser.add_argument("-f", "--force", action="store_true",
             help="Erase previous results if found.")
     parser.add_argument("--suffix", type=str, default="",
             help="Suffix to LR and Benders launches depending on method.")
-    args = parser.parse_args()
+    args: argparse.Namespace = parser.parse_args()
     return args
 
 
-def process_long(args):
-    LONG_OUTPUT_FILE = "long_output_file.txt"
-    ALGO_PERFORMANCE_FILE = "performance.json"
+def process_long(args: argparse.Namespace) -> None:
+    LONG_OUTPUT_FILE: str = "long_output_file.txt"
+    ALGO_PERFORMANCE_FILE: str = "performance.json"
 
-    storage_path = os.path.abspath(args.storage)
-    dataset_path = os.path.abspath(args.dataset)
+    storage_path: str = os.path.abspath(args.storage)
+    dataset_path: str = os.path.abspath(args.dataset)
 
-    dataset_name = os.path.basename(dataset_path)
+    dataset_name: str = os.path.basename(dataset_path)
 
-    storage_set_path = os.path.join(storage_path, dataset_name)
+    storage_set_path: str = os.path.join(storage_path, dataset_name)
     if not os.path.exists(storage_set_path):
         os.makedirs(storage_set_path)
     assert os.path.isdir(storage_set_path)
 
-    path_to_file = os.path.join(dataset_path, LONG_OUTPUT_FILE)
+    path_to_file: str = os.path.join(dataset_path, LONG_OUTPUT_FILE)
     assert os.path.exists(path_to_file)
     assert os.path.isfile(path_to_file)
 
-    path_to_out = os.path.join(storage_set_path, ALGO_PERFORMANCE_FILE)
+    path_to_out: str = os.path.join(storage_set_path, ALGO_PERFORMANCE_FILE)
 
-    summary = OrderedDict()
+    summary: Dict[str, Any] = OrderedDict()
     if os.path.exists(path_to_out):
         assert os.path.isfile(path_to_out)
+        f_out: TextIO
         with open(path_to_out, "r") as f_out:
             summary = json.load(f_out, object_pairs_hook=OrderedDict)
 
-    current_algo = None
-
-    algo_dict = OrderedDict()
-    launch_dict = OrderedDict()
-    suffix = args.suffix
+    current_algo: Optional[str] = None
+    algo_dict: Dict[str, Any] = OrderedDict()
+    launch_dict: Dict[str, Any] = OrderedDict()
+    suffix: str = args.suffix
+    f_long: TextIO
     with open(path_to_file, "r") as f_long:
+        line: str
         for line in f_long:
-            tokens = line.strip().split()
+            tokens: List[str] = line.strip().split()
             if line.startswith("Algorithm:"):
                 current_algo = tokens[1]
                 algo_dict = OrderedDict()
+                item: str
                 for item in ["benders_allotment", "lr_spot"]:
                     if item in current_algo and len(suffix) > 0:
                         current_algo = current_algo.replace(item, item + "_" + suffix)
@@ -73,29 +80,29 @@ def process_long(args):
                     summary[current_algo] = algo_dict
 
             elif line.startswith("Launch:"):
-                idx_launch = tokens[1]
-                launch_dict = OrderedDict()
+                idx_launch: Union[int, str] = tokens[1]
+                launch_dict: Dict[str, Any] = OrderedDict()
                 algo_dict[idx_launch] = launch_dict
 
             elif line.startswith("revenue_estimation"):
-                estimated_sum = tokens[2]
-                estimated_spot = tokens[4]
-                estimated_long = tokens[7][:-1]
+                estimated_sum: str = tokens[2]
+                estimated_spot: str = tokens[4]
+                estimated_long: str = tokens[7][:-1]
                 launch_dict["estimated_sum"] = estimated_sum
                 launch_dict["estimated_spot"] = estimated_spot
                 launch_dict["estimated_long"] = estimated_long
 
             elif line.startswith("full_profit"):
-                full_profit = tokens[2]
-                spot_profit = tokens[5]
-                allot_profit = tokens[8]
-                cont_profit = tokens[14]
-                empty_cont_profit = tokens[20]
-                empty_cont_sum = tokens[23]
-                spot_market_cont = tokens[26]
-                allotment_market_cont = tokens[29]
-                bookings_spot = tokens[32]
-                bookings_allotment = tokens[35]
+                full_profit: str = tokens[2]
+                spot_profit: str = tokens[5]
+                allot_profit: str = tokens[8]
+                cont_profit: str = tokens[14]
+                empty_cont_profit: str = tokens[20]
+                empty_cont_sum: str = tokens[23]
+                spot_market_cont: str = tokens[26]
+                allotment_market_cont: str = tokens[29]
+                bookings_spot: str = tokens[32]
+                bookings_allotment: str = tokens[35]
                 launch_dict["full_profit"] = full_profit
                 launch_dict["spot_profit"] = spot_profit
                 launch_dict["allotment_profit"] = allot_profit
@@ -108,55 +115,59 @@ def process_long(args):
                 launch_dict["bookings_allotment"] = bookings_allotment
 
             elif line.startswith("meanProfit"):
-                mean_profit = tokens[2]
-                std_profit = tokens[5]
+                mean_profit: str = tokens[2]
+                std_profit: str = tokens[5]
                 algo_dict["mean_profit"] = mean_profit
                 algo_dict["std_profit"] = std_profit
 
             elif line.startswith("meanPercentage"):
-                mean_percentage = tokens[2]
-                std_percentage = tokens[5]
+                mean_percentage: str = tokens[2]
+                std_percentage: str = tokens[5]
                 algo_dict["mean_percentage"] = mean_percentage
                 algo_dict["std_percentage"]  = std_percentage
 
+    f_out: TextIO
     with open(path_to_out, "w") as f_out:
         json.dump(summary, f_out, indent=4)
 
 
-def process_short(args):
-    SHORT_OUTPUT_FILE = "short_output_file.txt"
-    ALGO_COMPARE_FILE = "compare.json"
+def process_short(args: argparse.Namespace) -> None:
+    SHORT_OUTPUT_FILE: str = "short_output_file.txt"
+    ALGO_COMPARE_FILE: str = "compare.json"
 
-    storage_path = os.path.abspath(args.storage)
-    dataset_path = os.path.abspath(args.dataset)
+    storage_path: str = os.path.abspath(args.storage)
+    dataset_path: str = os.path.abspath(args.dataset)
+    dataset_name: str = os.path.basename(dataset_path)
 
-    dataset_name = os.path.basename(dataset_path)
-
-    storage_set_path = os.path.join(storage_path, dataset_name)
+    storage_set_path: str = os.path.join(storage_path, dataset_name)
     if not os.path.exists(storage_set_path):
         os.makedirs(storage_set_path)
     assert os.path.isdir(storage_set_path)
 
-    path_to_file = os.path.join(dataset_path, SHORT_OUTPUT_FILE)
+    path_to_file: str = os.path.join(dataset_path, SHORT_OUTPUT_FILE)
     assert os.path.exists(path_to_file)
     assert os.path.isfile(path_to_file)
 
-    path_to_out = os.path.join(storage_set_path, ALGO_COMPARE_FILE)
+    path_to_out: str = os.path.join(storage_set_path, ALGO_COMPARE_FILE)
 
-    summary = []
+    summary: List[Dict[str, Any]] = list()
     if os.path.exists(path_to_out):
         assert os.path.isfile(path_to_out)
+        f_out: TextIO
         with open(path_to_out, "r") as f_out:
             summary = json.load(f_out, object_pairs_hook=OrderedDict)
-    suffix = args.suffix
+    suffix: str = args.suffix
 
-    fight_item = None
+    fight_item: Optional[Dict[str, Any]] = None
+    f_short: TextIO
     with open(path_to_file, "r") as f_short:
+        line: str
         for line in f_short:
-            tokens = line.strip().split()
+            tokens: List[str] = line.strip().split()
             if len(tokens) == 3 and tokens[1] == "vs":
-                lhs = tokens[0]
-                rhs = tokens[2]
+                lhs: str = tokens[0]
+                rhs: str = tokens[2]
+                item: str
                 for item in ["benders_allotment", "lr_spot"]:
                     if item in lhs and len(suffix) > 0:
                         lhs = lhs.replace(item, item + "_" + suffix)
@@ -164,7 +175,8 @@ def process_short(args):
                         rhs = rhs.replace(item, item + "_" + suffix)
                 fight_item = OrderedDict()
 
-                count = 0
+                count: int = 0
+                fight: Dict[str, Any]
                 for fight in summary:
                     if fight["lhs"] == lhs and fight["rhs"] == rhs:
                         fight_item = fight
@@ -190,83 +202,96 @@ def process_short(args):
             elif line.startswith("MAX_ABSOLUTE_RELATIVE"):
                 fight_item["parity"] = tokens[3]
 
+    f_out: TextIO
     with open(path_to_out, "w") as f_out:
         json.dump(summary, f_out, indent=4)
 
 
-def time_from_line(line):
+def time_from_line(line: str) -> datetime.datetime:
     return dateutil.parser.parse(line)
 
-def process_time(args):
+
+def process_time(args: argparse.Namespace) -> None:
+    LOG_FILE: str; TARGET_JSON: str
     LOG_FILE, TARGET_JSON = "evaluation.log", "time.json"
 
-    storage_path = os.path.abspath(args.storage)
-    dataset_path = os.path.abspath(args.dataset)
-    dataset_name = os.path.basename(dataset_path)
+    storage_path: str = os.path.abspath(args.storage)
+    dataset_path: str = os.path.abspath(args.dataset)
+    dataset_name: str = os.path.basename(dataset_path)
 
-    storage_set_path = os.path.join(storage_path, dataset_name)
+    storage_set_path: str = os.path.join(storage_path, dataset_name)
     if not os.path.exists(storage_set_path):
         os.makedirs(storage_set_path)
     assert os.path.isdir(storage_set_path)
 
-    path_to_file = os.path.join(dataset_path, LOG_FILE)
+    path_to_file: str = os.path.join(dataset_path, LOG_FILE)
     if not os.path.exists(path_to_file):
         path_to_file = os.path.join(dataset_path, "split/0", LOG_FILE)
 
     assert os.path.exists(path_to_file) and os.path.isfile(path_to_file)
 
-    path_to_out = os.path.join(storage_set_path, TARGET_JSON)
+    path_to_out: str = os.path.join(storage_set_path, TARGET_JSON)
 
-    summary = OrderedDict()
+    summary: Dict[str, Any] = OrderedDict()
+    key: str
     for key in ["mean_time", "times"]:
         if key not in summary:
             summary[key] = OrderedDict()
 
     if os.path.exists(path_to_out):
         assert os.path.isfile(path_to_out)
+        f_out: TextIO
         with open(path_to_out, "r") as f_out:
             summary = json.load(f_out, object_pairs_hook=OrderedDict)
-    suffix = args.suffix
+    suffix: str = args.suffix
 
+    algo_now: Optional[str]
+    time_start: Optional[datetime.datetime]; time_end: Optional[datetime.datetime]
     algo_now, time_start, time_end = None, None, None
-    algo2times = OrderedDict()
+
+    algo2times: Dict[str, Any] = OrderedDict()
+    f_log: TextIO
     with open(path_to_file, "r") as f_log:
+        line: str
         for line in f_log:
-            tokens = line.strip().split()
+            tokens: List[str] = line.strip().split()
             if "Started evaluation for algorithm:"  in line:
-                start_line = tokens[0] + " " + tokens[1]
-                algo_now = tokens[-1]
-                time_start = time_from_line(start_line)
+                start_line: str = tokens[0] + " " + tokens[1]
+                algo_now: str = tokens[-1]
+                time_start: datetime.datetime = time_from_line(start_line)
+                item: str
                 for item in ["benders_allotment", "lr_spot"]:
                     if item in algo_now and len(suffix) > 0:
                         algo_now = algo_now.replace(item, item + "_" + suffix)
 
             elif "fullProfit" in line:
-                end_line = tokens[0] + " " + tokens[1]
-                time_end = time_from_line(end_line)
+                end_line: str = tokens[0] + " " + tokens[1]
+                time_end: datetime.datetime = time_from_line(end_line)
 
                 if algo_now not in algo2times:
                     algo2times[algo_now] = list()
                 algo2times[algo_now].append(
                         (time_end - time_start) / datetime.timedelta(minutes=1))
 
+    key: str; array: List[Any]
     for key, array in algo2times.items():
-        mean_minutes = np.mean(array)
+        mean_minutes: float = float(np.mean(array))
         if len(array) > 1:
-            mean_minutes = np.mean(array[1:])
+            mean_minutes = float(np.mean(array[1:]))
 
-        mean_summary = summary["mean_time"]
-        time_summary = summary["times"]
+        mean_summary: Dict[str, Any] = summary["mean_time"]
+        time_summary: Dict[str, Any] = summary["times"]
         if key in mean_summary and not args.force:
             continue
         mean_summary[key] = mean_minutes
         time_summary[key] = array
 
+    f_out: TextIO
     with open(path_to_out, "w") as f_out:
         json.dump(summary, f_out, indent=4)
 
 
-def main(args):
+def main(args: argparse.Namespace) -> None:
     assert os.path.isdir(args.dataset)
     if not os.path.exists(args.storage):
         os.makedirs(args.storage)
@@ -277,6 +302,5 @@ def main(args):
 
 
 if __name__ == '__main__':
-    args = parse_arguments()
+    args: argparse.Namespace = parse_arguments()
     main(args)
-

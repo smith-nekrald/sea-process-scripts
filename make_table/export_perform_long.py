@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
+
+from typing import Dict
+from typing import List
+from typing import Any
+from typing import Tuple
+from typing import Union
+from typing import TextIO
+
 import os
-import sys
 import json
 import argparse
 
@@ -14,41 +21,44 @@ from utils import rename_algo
 from utils import make_dataset_title
 
 
-def parse_arguments():
-    description = "Exports long performance from storage. \n"
-    parser = argparse.ArgumentParser(description)
-    parser.add_argument("-s", "--storage", type=str, required=True,
-            help="Path to storage")
-    parser.add_argument("-x", "--export", type=str, required=True,
-            help="Path to export place.")
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Exports long performance from storage. \n"
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
+    parser.add_argument("-s", "--storage", type=str,
+                        required=True, help="Path to storage")
+    parser.add_argument("-x", "--export", type=str,
+                        required=True, help="Path to export place.")
     parser.add_argument("-a", "--add_title",  action='store_true',
-            help="Add documentclass and etc.")
+                        help="Add documentclass and etc.")
     parser.add_argument("--only", type=str, default=None,
-            help="The only dataset to process.")
+                        help="The only dataset to process.")
     parser.add_argument("--format", choices=['tex', 'docx'],
-            required=True, help="Output Format.")
+                        required=True, help="Output Format.")
     parser.add_argument("--limit", type=int, default=10,
-            help="Limit amount of sets to present.")
-    args = parser.parse_args()
+                        help="Limit amount of sets to present.")
+    args: argparse.Namespace = parser.parse_args()
     return args
 
 
-def transform_launch_info(launch, args):
-    profit_result = OrderedDict()
-    other_result = OrderedDict()
+def transform_launch_info(launch: Dict[str, Any], args: argparse.Namespace
+                          ) -> Tuple[Dict[str, List[Any]], Dict[str, List[Any]]]:
+    profit_result: Dict[str, List[Any]] = OrderedDict()
+    other_result: Dict[str, List[Any]] = OrderedDict()
 
-    counter = 0
+    counter: int = 0
+    id_launch: Union[str, int]; obj: Dict[str, Any]
     for id_launch, obj in launch.items():
         if type(obj) is str:
             continue
         counter += 1
         if counter > args.limit:
             break
+        key: str; value: Union[str, int, float]
         for key, value in obj.items():
             key = key.replace("empty_container", "empty")
             key = key.replace("spot_market", "spot")
             key = key.replace("allotment_market", "allotment")
-            result = other_result
+            result: Dict[str, List[Any]] = other_result
             if "profit" in key or "estimated" in key:
                 result = profit_result
                 value = float(value)
@@ -61,13 +71,13 @@ def transform_launch_info(launch, args):
     return profit_result, other_result
 
 
-def process_tex(args):
-    storage_path = os.path.abspath(args.storage)
-    export_path = os.path.abspath(args.export)
+def process_tex(args: argparse.Namespace) -> None:
+    storage_path: str = os.path.abspath(args.storage)
+    export_path: str = os.path.abspath(args.export)
 
-    PEFRORMANCE_JSON = "performance.json"
+    PEFRORMANCE_JSON: str = "performance.json"
 
-    out_file = open(export_path, "w")
+    out_file: TextIO = open(export_path, "w")
 
     if args.add_title:
         out_file.write("\\documentclass[9pt]{extarticle}\n")
@@ -77,23 +87,28 @@ def process_tex(args):
         out_file.write("\\begin{document}\n\n")
         out_file.write("\\footnotesize \n\n")
 
+    dataset_name: str
     for dataset_name in os.listdir(storage_path):
         if args.only is not None and dataset_name.strip() != args.only.strip():
             continue
-        set_dir_path = os.path.join(storage_path, dataset_name)
+        set_dir_path: str = os.path.join(storage_path, dataset_name)
         if os.path.isdir(set_dir_path):
-            perform_json_path = os.path.join(set_dir_path, PEFRORMANCE_JSON)
+            perform_json_path: str = os.path.join(set_dir_path, PEFRORMANCE_JSON)
+            json_path: str
             for json_path in [perform_json_path]:
                 assert os.path.exists(json_path)
                 assert os.path.isfile(json_path)
-            perform_obj = json.load(open(perform_json_path), object_pairs_hook=OrderedDict)
+            perform_obj: Dict[str, Any] = json.load(
+                open(perform_json_path), object_pairs_hook=OrderedDict)
 
+            key: str; launch: Dict[str, Any]
             for key, launch in perform_obj.items():
+                transformed_profit: Dict[str, List[Any]]; transformed_other: Dict[str, List[Any]]
                 transformed_profit, transformed_other = transform_launch_info(launch, args)
-                launch_data_profit = pd.DataFrame.from_dict(transformed_profit)
-                launch_data_other = pd.DataFrame.from_dict(transformed_other)
-                launch_tex_profit = launch_data_profit.to_latex(float_format='% 4.2f')
-                launch_tex_other = launch_data_other.to_latex(float_format='% 4.2f')
+                launch_data_profit: pd.DataFrame = pd.DataFrame.from_dict(transformed_profit)
+                launch_data_other: pd.DataFrame = pd.DataFrame.from_dict(transformed_other)
+                launch_tex_profit: str = launch_data_profit.to_latex(float_format='% 4.2f')
+                launch_tex_other: str = launch_data_other.to_latex(float_format='% 4.2f')
 
                 out_file.write("\\footnotesize \n\n")
                 out_file.write("{ \\bf ")
@@ -119,34 +134,36 @@ def process_tex(args):
     out_file.close()
 
 
-def process_docx(args):
-    storage_path = os.path.abspath(args.storage)
-    export_path = os.path.abspath(args.export)
-    PEFORMANCE_JSON = "performance.json"
-    doc = docx.Document()
+def process_docx(args: argparse.Namespace) -> None:
+    storage_path: str = os.path.abspath(args.storage)
+    export_path: str = os.path.abspath(args.export)
+    PEFORMANCE_JSON: str = "performance.json"
+    doc: docx.Document = docx.Document()
+    dataset_name: str
     for dataset_name in os.listdir(storage_path):
         if args.only is not None and dataset_name.strip() != args.only.strip():
             continue
-        set_dir_path = os.path.join(storage_path, dataset_name)
+        set_dir_path: str = os.path.join(storage_path, dataset_name)
         if os.path.isdir(set_dir_path):
-            perform_json_path = os.path.join(set_dir_path, PEFORMANCE_JSON)
+            perform_json_path: str = os.path.join(set_dir_path, PEFORMANCE_JSON)
+            json_path: str
             for json_path in [perform_json_path]:
                 assert os.path.exists(json_path)
                 assert os.path.isfile(json_path)
-            perform_obj = json.load(open(perform_json_path), object_pairs_hook=OrderedDict)
+            perform_obj: Dict[str, Any] = json.load(
+                open(perform_json_path), object_pairs_hook=OrderedDict)
+            key: str; launch: Dict[str, Any]
             for key, launch in perform_obj.items():
+                transformed_profit: Dict[str, List[Any]]; transformed_other: Dict[str, List[Any]]
                 transformed_profit, transformed_other = transform_launch_info(launch, args)
-                launch_data_profit = pd.DataFrame.from_dict(
-                        transformed_profit)
-                launch_data_other = pd.DataFrame.from_dict(
-                        transformed_other)
-                pandas2docx(launch_data_profit, doc, 
-                        make_dataset_title(dataset_name), lvl=2)
+                launch_data_profit: pd.DataFrame = pd.DataFrame.from_dict(transformed_profit)
+                launch_data_other: pd.DataFrame = pd.DataFrame.from_dict(transformed_other)
+                pandas2docx(launch_data_profit, doc, make_dataset_title(dataset_name), lvl=2)
                 pandas2docx(launch_data_other, doc)
     doc.save(export_path)
 
 
-def main(args):
+def main(args: argparse.Namespace) -> None:
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':
@@ -156,6 +173,6 @@ def main(args):
 
 
 if __name__ == '__main__':
-    args = parse_arguments()
+    args: argparse.Namespace = parse_arguments()
     main(args)
 

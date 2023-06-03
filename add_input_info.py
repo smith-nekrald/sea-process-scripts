@@ -1,57 +1,61 @@
 #!/usr/bin/env python3
+from typing import TextIO
+from typing import Dict
+from typing import Any
+from typing import Type
 
 import os
 import sys
 import argparse
 import json
 import shutil
+import logging
 
 from collections import OrderedDict
 
-file_path = os.path.abspath(__file__)
-module_path = os.path.join(os.path.dirname(file_path), "../data/")
+file_path: str = os.path.abspath(__file__)
+module_path: str = os.path.join(os.path.dirname(file_path), "../data/")
 sys.path.append(module_path)
 
 from generation.input_io import read_input_data
 from generation.input_data import InputData
 
 
-def parse_arguments():
-    description = "Adds dataset info. \n"
-    parser = argparse.ArgumentParser(description)
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Adds dataset info. \n"
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
-            help="Path to dataset folder with input.txt")
+                        help="Path to dataset folder with input.txt")
     parser.add_argument("-s", "--storage", type=str, required=True,
-            help="Path to storage")
+                        help="Path to storage")
     parser.add_argument("-f", "--force", action="store_true",
-            help="Erase last json if found")
-    args = parser.parse_args()
+                        help="Erase last json if found")
+    args: argparse.Namespace = parser.parse_args()
     return args
 
 
-def main(args):
-    INPUT_TXT = "input.txt"
-    SET_INFO_FILE = "info.json"
+def main(args: argparse.Namespace) -> None:
+    INPUT_TXT: str = "input.txt"
+    SET_INFO_FILE: str = "info.json"
 
     assert os.path.isdir(args.dataset)
-    dataset_path = os.path.abspath(args.dataset)
-    input_path = os.path.join(dataset_path, INPUT_TXT)
+    dataset_path: str = os.path.abspath(args.dataset)
+    input_path: str = os.path.join(dataset_path, INPUT_TXT)
     if not os.path.exists(input_path):
-        print(f"File input.txt not found: {input_path}.")
-        raise ValueError("File input.txt not found.")
+        logging.error(f"File input.txt not found: {input_path}.")
         return
 
     assert os.path.exists(input_path)
-    storage_path = os.path.abspath(args.storage)
+    storage_path: str = os.path.abspath(args.storage)
     if not os.path.exists(storage_path):
         os.makedirs(storage_path)
-    set_name = os.path.basename(dataset_path)
-    set_place = os.path.join(storage_path, set_name)
+    set_name: str = os.path.basename(dataset_path)
+    set_place: str = os.path.join(storage_path, set_name)
     if not os.path.exists(set_place):
         os.makedirs(set_place)
     assert os.path.isdir(set_place)
 
-    set_info_path = os.path.join(set_place, SET_INFO_FILE)
+    set_info_path: str = os.path.join(set_place, SET_INFO_FILE)
     if args.force:
         if os.path.exists(set_info_path):
             if os.path.isfile(set_info_path):
@@ -65,10 +69,9 @@ def main(args):
         assert os.path.isfile(set_info_path)
         return
 
-    input_data = read_input_data(input_path)
+    input_data: InputData = read_input_data(input_path)
 
-    data = OrderedDict()
-
+    data: Dict[str, Any] = OrderedDict()
     data["port_count"] = len(input_data.array_ports)
     data["vessel_count"] = len(input_data.array_vessels)
     data["arc_count" ] = len(input_data.array_arcs)
@@ -76,22 +79,21 @@ def main(args):
     data["itineraries_count"] = len(input_data.array_itineraries)
     data["event_count"] = len(input_data.array_itineraries)
 
-    INF = 1e100
+    INF: float = 1e100
+    min_event_time: float = INF
+    max_event_time: float = -INF
+    min_cutoff_time: float = INF
 
-    min_event_time = INF
-    max_event_time = -INF
-    min_cutoff_time = INF
+    n_pricing_events: int = 0
+    n_cutoff_events: int = 0
+    n_arrival_events: int = 0
 
-    n_pricing_events = 0
-    n_cutoff_events = 0
-    n_arrival_events = 0
+    EventType: Type[InputData.EventType] = InputData.EventType
 
-    EventType = InputData.EventType
-
-    n_pricing_decisions = 0
-
+    n_pricing_decisions: int = 0
+    event: InputData.Event
     for event in input_data.array_events:
-        real_time = event.real_time
+        real_time: float = event.real_time
         min_event_time = min(real_time, min_event_time)
         max_event_time = max(real_time, max_event_time)
         if event.type_ is EventType.pricing:
@@ -105,19 +107,19 @@ def main(args):
         else:
             raise ValueError("Unknown event type!")
 
-    data["min_event_time"]  = min_event_time
-    data["max_event_time"]  = max_event_time
+    data["min_event_time"] = min_event_time
+    data["max_event_time"] = max_event_time
     data["min_cutoff_time"] = min_cutoff_time
     data["time_spread"] = max_event_time - min_event_time
     data["time_before_shipping"] = min_cutoff_time - min_event_time
-
     data["pricing_events_count"] = n_pricing_events
     data["cutoff_events_count" ] = n_cutoff_events
     data["arrival_events_count"] = n_arrival_events
     data["pricing_decisions_count" ] = n_pricing_decisions
 
-    n_travel_arcs = 0
-    ArcType = InputData.ArcType
+    n_travel_arcs: int = 0
+    ArcType: Type[InputData.ArcType] = InputData.ArcType
+    arc: InputData.Arc
     for arc in input_data.array_arcs:
         if arc.type_ is ArcType.travel:
             n_travel_arcs += 1
@@ -130,13 +132,15 @@ def main(args):
             + n_pricing_decisions # p_r^i
             + len(input_data.array_itineraries) * 2 # Q_i & Z_i
             + n_arrival_events # off-hiring y_t
-            )
+    )
 
+    f_info: TextIO
     with open(set_info_path, "w") as f_info:
         json.dump(data, f_info, indent=4)
 
 
 if __name__ == '__main__':
-    args = parse_arguments()
+    logging.basicConfig(level=logging.DEBUG)
+    args: argparse.Namespace = parse_arguments()
     main(args)
 

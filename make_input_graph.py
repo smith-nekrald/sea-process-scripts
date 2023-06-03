@@ -1,104 +1,95 @@
 #!/usr/bin/env python3
+from typing import Dict
+from typing import List
+from typing import Any
 
 import os
 import sys
 import argparse
-import json
-import shutil
+import logging
+import subprocess as sp
 
 import networkx as nx
-import matplotlib.pyplot as plt
+from networkx.drawing.nx_agraph import write_dot
+from networkx.drawing.nx_agraph import graphviz_layout
 
-from collections import OrderedDict
-
-file_path = os.path.abspath(__file__)
-module_path = os.path.join(os.path.dirname(file_path), "../data")
+file_path: str = os.path.abspath(__file__)
+module_path: str = os.path.join(os.path.dirname(file_path), "../data")
 sys.path.append(module_path)
 
 from generation.input_io import read_input_data
 from generation.input_data import InputData
 
-from networkx.drawing.nx_agraph import write_dot
-from networkx.drawing.nx_agraph import graphviz_layout
 
-import subprocess as sp
-
-
-def parse_arguments():
-    description = "Visualizes Input Graph"
-    parser = argparse.ArgumentParser(description)
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Visualizes Input Graph"
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
-            help="Path to dataset folder with input.txt")
+                        help="Path to dataset folder with input.txt")
     parser.add_argument("-x", "--export", type=str, required=True,
-            help="Path to folder to save image")
-    args = parser.parse_args()
+                        help="Path to folder to save image")
+    args: argparse.Namespace = parser.parse_args()
     return args
 
 
-def main(args):
-    INPUT_TXT = "input.txt"
+def main(args: argparse.Namespace) -> None:
+    INPUT_TXT: str = "input.txt"
 
     assert os.path.isdir(args.dataset)
-    dataset_path = os.path.abspath(args.dataset)
-    dataset_name = os.path.basename(args.dataset)
-    input_path = os.path.join(dataset_path, INPUT_TXT)
+    dataset_path: str = os.path.abspath(args.dataset)
+    dataset_name: str = os.path.basename(args.dataset)
+    input_path: str = os.path.join(dataset_path, INPUT_TXT)
     if not os.path.exists(input_path):
-        print("File input.txt not found.")
+        logging.error("File input.txt not found.")
         return
 
-    input_data = read_input_data(input_path)
-    port_count = len(input_data.array_ports)
-    vessel_count = len(input_data.array_vessels)
+    input_data: InputData = read_input_data(input_path)
+    port_count: int = len(input_data.array_ports)
 
-    G = nx.MultiDiGraph()
-    G.add_nodes_from(list(range(port_count)))
+    graph: nx.MultiDiGraph = nx.MultiDiGraph()
+    graph.add_nodes_from(list(range(port_count)))
 
-    geo2color = {
-            0 : 'red',
-            1 : 'blue',
-            2 : 'green',
-            3 : 'yellow',
-            4 : 'black',
-            5 : 'brown',
-            6 : 'white',
-            None : 'red'
-   }
+    geo2color: Dict[int, str] = {
+            0: 'red', 1: 'blue', 2: 'green', 3: 'yellow', 4: 'black',
+            5: 'brown', 6: 'white', None: 'red'}
 
-    id2color = ['red', 'green', 'blue',  'black', 'brown', 'pink', 'violet', 'yellow']
+    id2color: List[str] = ['red', 'green', 'blue',  'black', 'brown', 'pink', 'violet', 'yellow']
 
-    color_id = -1
-    colors = []
+    color_id: int = -1
+    colors: List[str] = list()
+    ship: InputData.VesselData
     for ship in input_data.array_vessels:
         color_id += 1
-        capacity = ship.capacity
-        way = ship.way
+        capacity: int = ship.capacity
+        way: List[int] = ship.way
         way = way + [way[0]]
+        idx: int
         for idx in range(len(way)):
             if idx + 1 < len(way):
-                edge_color = id2color[color_id % len(id2color)]
+                edge_color: str = id2color[color_id % len(id2color)]
                 if way[idx] != way[idx + 1]:
-                    G.add_edge(way[idx], way[idx + 1], color=edge_color, label=capacity)
+                    graph.add_edge(way[idx], way[idx + 1], color=edge_color, label=capacity)
                     colors.append(edge_color)
 
-    pos = graphviz_layout(G)
+    pos: Any = graphviz_layout(graph)
+    port: InputData.Port
     for port in input_data.array_ports:
-        port_color = geo2color[port.geography]
-        G.nodes[port.id_]['color'] = port_color
-        nx.draw_networkx_nodes(G, pos,
-                nodelist=[port.id_],
-                node_color=port_color)
+        port_color: str = geo2color[port.geography]
+        graph.nodes[port.id_]['color'] = port_color
+        nx.draw_networkx_nodes(graph, pos, nodelist=[port.id_], node_color=port_color)
 
-    nx.draw_networkx_edges(G, pos, edge_color=colors)
+    nx.draw_networkx_edges(graph, pos, edge_color=colors)
 
-    export_path = os.path.abspath(args.export)
+    export_path: str = os.path.abspath(args.export)
     if not os.path.exists(export_path):
         os.makedirs(export_path)
-    export_dot = os.path.join(export_path, '{}.dot'.format(dataset_name))
-    export_png = os.path.join(export_path, '{}.png'.format(dataset_name))
-    write_dot(G, export_dot)
+    export_dot: str = os.path.join(export_path, '{}.dot'.format(dataset_name))
+    export_png: str = os.path.join(export_path, '{}.png'.format(dataset_name))
+    write_dot(graph, export_dot)
     sp.call(['dot', '-Tpng', export_dot, '-o', export_png])
 
-if __name__ == '__main__':
-    args = parse_arguments()
-    main(args)
 
+if __name__ == '__main__':
+    logging.basicConfig(level=logging.DEBUG)
+    args: argparse.Namespace = parse_arguments()
+    main(args)

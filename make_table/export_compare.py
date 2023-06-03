@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
+from typing import Dict
+from typing import List
+from typing import Any
+from typing import TextIO
+
 import os
-import sys
 import json
 import argparse
 
@@ -14,34 +18,34 @@ from utils import make_dataset_title
 from utils import rename_algo
 
 
-def parse_arguments():
-    description = "Exports comparision from storage. \n"
-    parser = argparse.ArgumentParser(description)
-    parser.add_argument("-s", "--storage", type=str, required=True,
-            help="Path to storage")
-    parser.add_argument("-x", "--export", type=str, required=True,
-            help="Path to export place.")
+def parse_arguments() -> argparse.Namespace:
+    description: str = "Exports comparision from storage. \n"
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
+    parser.add_argument("-s", "--storage", type=str,
+                        required=True, help="Path to storage")
+    parser.add_argument("-x", "--export", type=str,
+                        required=True, help="Path to export place.")
     parser.add_argument("-a", "--add_title",  action='store_true',
-            help="Add documentclass and etc.")
+                        help="Add documentclass and etc.")
     parser.add_argument("--only", type=str, default=None,
-            help="The only dataset to process.")
+                        help="The only dataset to process.")
     parser.add_argument("--format", choices=['tex', 'docx'],
-            required=True, help="Output Format.")
-    args = parser.parse_args()
+                        required=True, help="Output Format.")
+    args: argparse.Namespace = parser.parse_args()
     return args
 
 
-def transform_compare(src_obj):
-    result = OrderedDict()
+def transform_compare(src_obj: List[Dict[str, Any]]) -> Dict[str, List[Any]]:
+    WIN: str = "winner"
+    LOS: str = "looser"
+    CONF: str = "confidence"
 
-    WIN = "winner"
-    LOS = "looser"
-    CONF = "confidence"
-
+    result: Dict[str, List[Any]] = OrderedDict()
     result[WIN] = list()
     result[LOS] = list()
     result[CONF] = list()
 
+    entry: Dict[str, Any]
     for entry in src_obj:
         result[WIN].append(entry[WIN].replace("StrategicAlgorithm", "").replace(
             "<", "").replace(">","").replace(":", ""))
@@ -50,17 +54,14 @@ def transform_compare(src_obj):
             "<", "").replace(">","").replace(":", ""))
         result[LOS][-1] = rename_algo(result[LOS][-1])
         result[CONF].append(entry[CONF])
-
     return result
 
 
-def process_tex(args):
-    storage_path = os.path.abspath(args.storage)
-    export_path = os.path.abspath(args.export)
-
-    COMPARE_JSON = "compare.json"
-
-    out_file = open(export_path, "w")
+def process_tex(args: argparse.Namespace) -> None:
+    storage_path: str = os.path.abspath(args.storage)
+    export_path: str = os.path.abspath(args.export)
+    COMPARE_JSON: str = "compare.json"
+    out_file: TextIO = open(export_path, "w")
 
     if args.add_title:
         out_file.write("\\documentclass[9pt]{extarticle}\n")
@@ -70,21 +71,24 @@ def process_tex(args):
         out_file.write("\\begin{document}\n\n")
         out_file.write("\\footnotesize \n\n")
 
+    dataset_name: str
     for dataset_name in os.listdir(storage_path):
         if args.only is not None and args.only.strip() != dataset_name.strip():
             continue
-        set_dir_path = os.path.join(storage_path, dataset_name)
+        set_dir_path: str = os.path.join(storage_path, dataset_name)
         if os.path.isdir(set_dir_path):
-            compare_json_path = os.path.join(set_dir_path, COMPARE_JSON)
+            compare_json_path: str = os.path.join(set_dir_path, COMPARE_JSON)
 
+            json_path: str
             for json_path in [compare_json_path]:
                 assert os.path.exists(json_path), json_path
                 assert os.path.isfile(json_path), json_path
 
-            compare_obj = json.load(open(compare_json_path), object_pairs_hook=OrderedDict)
-            transformed_cmp = transform_compare(compare_obj)
-            pd_compare = pd.DataFrame.from_dict(transformed_cmp)
-            tex_compare = pd_compare.to_latex(float_format='% 4.2f')
+            compare_obj: List[Dict[str, Any]] = json.load(
+                open(compare_json_path), object_pairs_hook=OrderedDict)
+            transformed_cmp: Dict[str, List[Any]] = transform_compare(compare_obj)
+            pd_compare: pd.DataFrame = pd.DataFrame.from_dict(transformed_cmp)
+            tex_compare: str = pd_compare.to_latex(float_format='% 4.2f')
 
             out_file.write("\\footnotesize \n\n")
             out_file.write(tex_compare)
@@ -95,35 +99,35 @@ def process_tex(args):
     out_file.close()
 
 
-def process_docx(args):
-    storage_path = os.path.abspath(args.storage)
-    export_path = os.path.abspath(args.export)
+def process_docx(args: argparse.Namespace) -> None:
+    storage_path: str = os.path.abspath(args.storage)
+    export_path: str = os.path.abspath(args.export)
+    COMPARE_JSON: str = "compare.json"
+    doc: docx.Document = docx.Document()
 
-    COMPARE_JSON = "compare.json"
-
-    doc = docx.Document()
-
+    dataset_name: str
     for dataset_name in os.listdir(storage_path):
         if args.only is not None and args.only.strip() != dataset_name.strip():
             continue
-        set_dir_path = os.path.join(storage_path, dataset_name)
+        set_dir_path: str = os.path.join(storage_path, dataset_name)
         if os.path.isdir(set_dir_path):
-            compare_json_path = os.path.join(set_dir_path, COMPARE_JSON)
+            compare_json_path: str = os.path.join(set_dir_path, COMPARE_JSON)
 
+            json_path: str
             for json_path in [compare_json_path]:
                 assert os.path.exists(json_path), json_path
                 assert os.path.isfile(json_path), json_path
 
-            compare_obj = json.load(open(compare_json_path), object_pairs_hook=OrderedDict)
-            transformed_cmp = transform_compare(compare_obj)
-            pd_compare = pd.DataFrame.from_dict(transformed_cmp)
-            pandas2docx(pd_compare, doc, 
-                    heading=make_dataset_title(dataset_name), lvl=2)
+            compare_obj: List[Dict[str, Any]] = json.load(
+                open(compare_json_path), object_pairs_hook=OrderedDict)
+            transformed_cmp: Dict[str, List[Any]] = transform_compare(compare_obj)
+            pd_compare: pd.DataFrame = pd.DataFrame.from_dict(transformed_cmp)
+            pandas2docx(pd_compare, doc, heading=make_dataset_title(dataset_name), lvl=2)
 
     doc.save(export_path)
 
 
-def main(args):
+def main(args: argparse.Namespace) -> None:
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':
@@ -133,6 +137,5 @@ def main(args):
 
 
 if __name__ == '__main__':
-    args = parse_arguments()
+    args: argparse.Namespace = parse_arguments()
     main(args)
-

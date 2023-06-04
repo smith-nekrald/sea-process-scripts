@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Executable script for creating predicted-vs-obtained comparison plot."""
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import List
 from typing import Dict
 from typing import Any
@@ -25,12 +31,29 @@ from img_utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:
-    description: str = "Creates predicted vs obtained plot."
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
+    description: str = "Creates predicted-vs-obtained comparison plot."
     return general_argument_parse(description)
 
 
 def expand_future(update_times: List[float], future_value: List[float],
                   event_real_times: List[float]) -> Tuple[List[float], List[float]]:
+    """ Modifies update_times and future_values according to
+    information mentioned in event_real_times.
+
+    Args:
+        update_times: Times of updates.
+        future_value: Values estimated at updates.
+        event_real_times: The list with event real times.
+
+    Returns:
+        Tuple with two elements. The first is modified update_times,
+        the second is modified future_value.
+    """
     full_future: List[float]; full_times: List[float]
     full_future, full_times = list(), list()
     idx: int = 0
@@ -59,6 +82,15 @@ def expand_future(update_times: List[float], future_value: List[float],
 
 def filter_future(future_times: Optional[List[float]], future_values: Optional[List[float]]
                   ) -> Tuple[Optional[List[float]], Optional[List[float]]]:
+    """ Filter future values s.t. there are no infeasible times.
+
+    Args:
+        future_times: The list with estimation times.
+        future_values: The list with estimated values.
+
+    Returns:
+        Tuple with fixed <future_times, future_values>.
+    """
     if future_times is None or future_values is None:
         return None, None
     res_times: List[float]
@@ -66,7 +98,8 @@ def filter_future(future_times: Optional[List[float]], future_values: Optional[L
     res_times, res_values = list(), list()
     time: float; value: float
     for time, value in zip(future_times, future_values):
-        if value < 1e30:
+        MAX_FEASIBLE_VALUE: float = 1e30
+        if value < MAX_FEASIBLE_VALUE:
             res_times.append(time)
             res_values.append(value)
     if len(res_times) == 0 or len(res_values) == 0:
@@ -75,6 +108,11 @@ def filter_future(future_times: Optional[List[float]], future_values: Optional[L
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Creates predicted-vs-obtained comparison plot.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     TRG_JSON: str = 'eval_stats.json'
     summary: Dict[str, Any]; dataset_name: str; export_path: str
     summary, dataset_name, export_path = read_summary(args, TRG_JSON)
@@ -199,6 +237,18 @@ def main(args: argparse.Namespace) -> None:
 def plot_algo_properties(params: List[List[List[float]]], index: Any,
                          columns: List[List[str]], titles: List[str],
                          files: List[str], export_path: str) -> None:
+    """ Plots algorithm properties. Generic method. Creates several plots,
+    one for each particular entry in zip(params, columns, titles, files).
+
+    Args:
+        params: List with parameters to plot.
+        index:  List with common index (per each plot).
+        columns: List with frame column names.
+        titles: List with plot titles.
+        files: List with file names to save each plot.
+        export_path: Path to the common save place, s.t. the saving place is
+            os.path.join(export_path, files[idx]).
+    """
     data: List[List[float]]; cols: List[str]; title: str; png: str
     for data, cols, title, png in zip(params, columns, titles, files):
         wide_df: pd.DataFrame = pd.DataFrame(np.array(data).T, index, cols)
@@ -213,6 +263,16 @@ def plot_algo_properties(params: List[List[List[float]]], index: Any,
 
 def plot_algo_comparison(params: List[Dict[str, Any]], titles: List[str],
                          templates: List[str], export_path: str, dataset_name: str) -> None:
+    """ Generic method to plot algorithm comparisons. Makes several plots, one for each entry
+    in zip(params, titles, templates).
+
+    Args:
+        params: List with plot parameters.
+        titles: List with plot titles.
+        templates: List with filename templates.
+        export_path: The folder for saving the images.
+        dataset_name: The name of the dataset. Helps to create the name of export file.
+    """
     algo2stats: Dict[str, Any]; name: str; png: str
     for algo2stats, name, png in zip(params, titles, templates):
         values: List[float] = list()
@@ -240,4 +300,3 @@ if __name__ == '__main__':
     logging.basicConfig(level=logging.DEBUG)
     args: argparse.Namespace = parse_arguments()
     main(args)
-

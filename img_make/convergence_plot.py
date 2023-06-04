@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Executable script for gradient method convergence plots."""
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import Any
 from typing import List
@@ -17,17 +23,26 @@ from img_utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:
-    description: str = "Creates plots for gradient methods."
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
+    description: str = "Creates convergence plots for gradient methods."
     return general_argument_parse(description)
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Creates convergence plots for gradient methods.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     TRG_JSON: str = 'gm_stats.json'
     summary: Dict[str, Any]; dataset_name: str; export_path: str
     summary, dataset_name, export_path = read_summary(args, TRG_JSON)
     if summary is None:
         logging.error("Summary file not found!")
-        print("Summary file not found!")
         return
     algos: List[str] = list()
     bests: List[Any] = list()
@@ -73,4 +88,3 @@ if __name__ == '__main__':
     logging.basicConfig(level=logging.DEBUG)
     args: argparse.Namespace = parse_arguments()
     main(args)
-

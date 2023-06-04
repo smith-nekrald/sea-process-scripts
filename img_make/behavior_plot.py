@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+""" Executable script. Creates plot comparing algorithm
+behavior on a fixed single market data. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import Any
 from typing import List
@@ -20,11 +27,22 @@ from img_utils import general_argument_parse
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed arguments.
+    """
     description: str = "Creates plot comparing algo behavior on single market."
     return general_argument_parse(description)
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point.  Creates plot comparing algorithm
+    behavior on single market data.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     TRG_JSON: str = 'performance.json'
     summary: Dict[str, Any]; dataset_name: str; export_path: str
     summary, dataset_name, export_path = read_summary(args, TRG_JSON)

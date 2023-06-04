@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Executable script for creating algorithm performance box plot. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import Any
 from typing import List
@@ -19,11 +25,21 @@ from img_utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Creates performance box plot."
     return general_argument_parse(description)
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Creates algorithm performance box plot.
+
+    Args:
+        args:  Namespace with parsed CLI arguments.
+    """
     TRG_JSON: str = 'performance.json'
     summary: Dict[str, Any]; dataset_name: str; export_path: str
     summary, dataset_name, export_path = read_summary(args, TRG_JSON)
@@ -79,8 +95,7 @@ def main(args: argparse.Namespace) -> None:
         ax = sns.swarmplot(x="Algo", y=key_y, data=df, color=".25")
         ax.set_title(key_y + " for " + make_dataset_title(dataset_name))
         plt.gcf().set_size_inches(14.7, 9.27)
-        plt.savefig(os.path.join(export_path, 
-            fn.format(dataset_name)))
+        plt.savefig(os.path.join(export_path, fn.format(dataset_name)))
         plt.clf()
 
 

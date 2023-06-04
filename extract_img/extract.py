@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+""" Executable script to extract images for LaTeX usage. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
 
 from typing import TextIO
 from typing import Dict
@@ -14,6 +19,11 @@ from collections import OrderedDict
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Extracts images for LaTeX usage."
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument('-c', '--config', type=str, required=True,
@@ -27,6 +37,11 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Extracts images for further LaTeX usage.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     config_path: str = os.path.abspath(args.config)
     assert os.path.exists(config_path) and os.path.isfile(config_path)
     f_json: TextIO

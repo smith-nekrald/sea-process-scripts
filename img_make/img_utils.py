@@ -1,3 +1,9 @@
+""" Commonly used methods for creating images. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Any
 from typing import List
 from typing import Tuple
@@ -13,6 +19,14 @@ from collections import OrderedDict
 
 
 def rename_algo(algo: str) -> str:
+    """ Makes algorithm name shorter and more readable.
+
+    Args:
+        algo: The name of the algorithm (original).
+
+    Returns:
+        The modified algorithm name.
+    """
     algo = algo.replace("StrategicAlgorithm:<", "")
     algo = algo.replace(">", "")
     algo = algo.replace(",", "\n")
@@ -24,6 +38,14 @@ def rename_algo(algo: str) -> str:
 
 
 def general_argument_parse(description: str) -> argparse.Namespace:
+    """ Sets CLI argument description and defines commonly required CLI arguments.
+
+    Args:
+        description: The description to set for the parser.
+
+    Returns:
+        Namespace with parsed arguments.
+    """
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
                         help="Path to dataset folder in storage")
@@ -34,6 +56,16 @@ def general_argument_parse(description: str) -> argparse.Namespace:
 
 
 def read_summary(args: argparse.Namespace, trg_json: str) -> Tuple[Dict[str, Any], str, str]:
+    """ Reads summary from json.
+
+    Args:
+        args: Namespace with parsed arguments.
+        trg_json: Name of json file to read.
+
+    Returns:
+        Triple. The first entry is the object read from json. The second entry is dataset
+            name, the third is the path to the export location.
+    """
     set_path: str = os.path.abspath(args.dataset)
     dataset_name: str = os.path.basename(set_path).replace("data_", "")
     export_path: str = os.path.abspath(args.export)
@@ -49,6 +81,14 @@ def read_summary(args: argparse.Namespace, trg_json: str) -> Tuple[Dict[str, Any
 
 
 def make_dataset_title(folder_name: str) -> str:
+    """ Creates dataset title by folder name.
+
+    Args:
+        folder_name: The name of the dataset folder.
+
+    Returns:
+        The dataset title.
+    """
     if "/" in folder_name or "\\" in folder_name:
         raise ValueError("Wrong folder name format!")
     if folder_name.startswith("data_"):
@@ -63,4 +103,9 @@ def make_dataset_title(folder_name: str) -> str:
     
 
 def config_seaborn(sns: Any) -> None:
+    """ Common configuration for seaborn plot module.
+
+    Args:
+        sns: Simplified name for imported seaborn.
+    """
     sns.set(font_scale=1.5)

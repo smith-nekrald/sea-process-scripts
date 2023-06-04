@@ -1,3 +1,9 @@
+""" Commonly used methods in for making tables.  """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Optional
 from typing import Any
 from typing import List
@@ -8,6 +14,15 @@ import docx
 
 def pandas2docx(df: pd.DataFrame, doc: docx.Document,
                 heading: Optional[str] = None, lvl: int = 1) -> None:
+    """ Writes pandas dataframe to a Word document. The result looks
+    like a header, and a table from the dataframe afterward.
+
+    Args:
+        df: DataFrame to export into a document.
+        doc: Word Document to write the frame into.
+        heading: The document heading.
+        lvl: The header level for the heading.
+    """
     if heading is not None:
         doc.add_heading(heading, level=lvl)
     tbl: Any = doc.add_table(df.shape[0] + 1, df.shape[1])
@@ -20,6 +35,14 @@ def pandas2docx(df: pd.DataFrame, doc: docx.Document,
 
 
 def rename_algo(algo: str) -> str:
+    """ Creates human-readable name from the algorithm string.
+
+    Args:
+        algo: Original program-returned algorithm name.
+
+    Returns:
+        The created human-readable algorithm name.
+    """
     algo = algo.replace("StrategicAlgorithm:<", "")
     algo = algo.replace(">", "")
     algo = algo.replace("det_cut_plane", "dcp")
@@ -30,6 +53,14 @@ def rename_algo(algo: str) -> str:
 
 
 def make_dataset_title(folder_name: str) -> str:
+    """ Creates human-readable dataset title from dataset folder.
+
+    Args:
+        folder_name: The name of the dataset folder (directory with data).
+
+    Returns:
+        The human-readable dataset title.
+    """
     if "/" in folder_name or "\\" in folder_name:
         raise ValueError("Wrong folder name format!")
     if folder_name.startswith("data_"):
@@ -41,4 +72,3 @@ def make_dataset_title(folder_name: str) -> str:
     demand_type: str = tokens[-2].capitalize()
     result_template: str = "{}-P{}-V{}-{}"
     return result_template.format(set_type, port_cnt, vessel_cnt, demand_type)
-

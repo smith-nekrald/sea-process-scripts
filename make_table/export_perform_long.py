@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+""" Exports information from performance.json in storage into
+long format, either to LaTeX or MS Word.
+"""
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
 
 from typing import Dict
 from typing import List
@@ -22,6 +29,11 @@ from utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Exports long performance from storage. \n"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-s", "--storage", type=str,
@@ -42,6 +54,15 @@ def parse_arguments() -> argparse.Namespace:
 
 def transform_launch_info(launch: Dict[str, Any], args: argparse.Namespace
                           ) -> Tuple[Dict[str, List[Any]], Dict[str, List[Any]]]:
+    """ Converts launch info to a format, compatible with creating pandas DataFrame.
+
+    Args:
+        launch:  Launching information.
+        args: Namespace with CLI arguments.
+
+    Returns:
+        Tuple with dictionaries in a format, compatible for creating pandas DataFrame.
+    """
     profit_result: Dict[str, List[Any]] = OrderedDict()
     other_result: Dict[str, List[Any]] = OrderedDict()
 
@@ -72,6 +93,11 @@ def transform_launch_info(launch: Dict[str, Any], args: argparse.Namespace
 
 
 def process_tex(args: argparse.Namespace) -> None:
+    """ Exports performance from storage to LaTeX. Long format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
 
@@ -135,6 +161,11 @@ def process_tex(args: argparse.Namespace) -> None:
 
 
 def process_docx(args: argparse.Namespace) -> None:
+    """ Exports performance from storage to Microsoft Word. Long format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     PEFORMANCE_JSON: str = "performance.json"
@@ -164,6 +195,11 @@ def process_docx(args: argparse.Namespace) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Decides on the format and calls corresponding method.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':

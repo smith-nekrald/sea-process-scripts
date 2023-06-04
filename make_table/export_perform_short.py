@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+""" Exports performance information from storage into short summary. Either to LaTeX or Word. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
 
 from typing import Dict
 from typing import Any
@@ -23,6 +28,11 @@ from utils import rename_algo
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed arguments.
+    """
     description: str = "Exports perform short storage. \n"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-s", "--storage", type=str, required=True,
@@ -41,6 +51,17 @@ def parse_arguments() -> argparse.Namespace:
 
 def expand_summary(launch: Dict[Union[int, str], Any], result_count: Dict[str, List[Any]],
                    result_profit: Dict[str, List[Any]], algo_name: str) -> None:
+    """ Reads launch information from storage and updates result-count and result-profit
+    accordingly.
+
+    Args:
+        launch: The launch information, in the format read from json.
+        result_count: Dictionary for counts, in pandas-convertible format.
+            This dictionary is updated with information from launch.
+        result_profit: Dictionary for profits, in pandas-convertible format.
+            This dictionary is updated with information from launch.
+        algo_name: The name of the algorithm.
+    """
     algo_name: str = rename_algo(algo_name)
     ALGO_NAME: str = "algo_name"
     result: Dict[str, List[Any]]
@@ -80,6 +101,11 @@ def expand_summary(launch: Dict[Union[int, str], Any], result_count: Dict[str, L
 
 
 def process_tex(args: argparse.Namespace) -> None:
+    """ Export performance summary to LaTeX. Short format.
+
+    Args:
+        args: Namespace with CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
 
@@ -133,6 +159,11 @@ def process_tex(args: argparse.Namespace) -> None:
 
 
 def process_docx(args: argparse.Namespace) -> None:
+    """ Export performance summary to Microsoft Word. Short format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     PEFRORMANCE_JSON: str = "performance.json"
@@ -170,6 +201,11 @@ def process_docx(args: argparse.Namespace) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Decides on the format and calls corresponding functions.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':

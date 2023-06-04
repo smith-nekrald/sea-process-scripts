@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Executable script. Creates tables with sets and variable counts. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import TextIO
 from typing import Tuple
 from typing import List
@@ -20,6 +26,11 @@ from utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Define and parse CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Create set table. \n"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-s", "--storage", type=str,
@@ -35,6 +46,11 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Decides on the format and calls corresponding function.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':
@@ -44,6 +60,11 @@ def main(args: argparse.Namespace) -> None:
 
 
 def process_docx(args: argparse.Namespace) -> None:
+    """ Exports information to Word. Information consists of set names and variable counts.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     doc: docx.Document = docx.Document()
     df: pd.DataFrame; export_path: str
     df, export_path = make_df(args)
@@ -52,6 +73,11 @@ def process_docx(args: argparse.Namespace) -> None:
 
 
 def process_tex(args: argparse.Namespace) -> None:
+    """ Exports information to LaTeX. Information consists of set names and variable counts.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     df: pd.DataFrame; export_path: str
     df, export_path = make_df(args)
     out_file: TextIO = open(export_path, "w")
@@ -70,6 +96,15 @@ def process_tex(args: argparse.Namespace) -> None:
 
 
 def make_df(args: argparse.Namespace) -> Tuple[pd.DataFrame, str]:
+    """ Creates dataframe from info.json. Dataframe contains set names and variable counts.
+
+    Args:
+        args: Namespace with parsed arguments.
+
+    Returns:
+        Tuple with two elements. The first entry is dataframe,
+        the second entry is dataset name.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     INFO_JSON: str = "info.json"
@@ -99,4 +134,3 @@ def make_df(args: argparse.Namespace) -> Tuple[pd.DataFrame, str]:
 if __name__ == '__main__':
     args: argparse.Namespace = parse_arguments()
     main(args)
-

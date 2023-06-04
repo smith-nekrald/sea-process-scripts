@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+""" Executable script for creating tables with algorithm performance comparison. Both
+Microsoft Word and LaTeX formats are supported. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import List
 from typing import Any
@@ -19,6 +26,11 @@ from utils import rename_algo
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Exports comparision from storage. \n"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-s", "--storage", type=str,
@@ -36,6 +48,14 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def transform_compare(src_obj: List[Dict[str, Any]]) -> Dict[str, List[Any]]:
+    """ Converts comparison information into the format compatible with DataFrame creation.
+
+    Args:
+        src_obj:  Original object, read from json.
+
+    Returns:
+        The format compatible with creating the pandas DataFrame.
+    """
     WIN: str = "winner"
     LOS: str = "looser"
     CONF: str = "confidence"
@@ -58,6 +78,11 @@ def transform_compare(src_obj: List[Dict[str, Any]]) -> Dict[str, List[Any]]:
 
 
 def process_tex(args: argparse.Namespace) -> None:
+    """ Creates the desired result (algorithm performance comparison) in LaTex format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     COMPARE_JSON: str = "compare.json"
@@ -100,6 +125,11 @@ def process_tex(args: argparse.Namespace) -> None:
 
 
 def process_docx(args: argparse.Namespace) -> None:
+    """ Creates the desired result (performance comparison) in DocX format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     COMPARE_JSON: str = "compare.json"
@@ -128,6 +158,12 @@ def process_docx(args: argparse.Namespace) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Decides on the required result (LaTeX or Word) and calls
+    the corresponding document.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':

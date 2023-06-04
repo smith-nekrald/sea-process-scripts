@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Exports general information from storage to LaTeX or MS Word. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import List
 from typing import Any
@@ -18,6 +24,11 @@ from utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Exports info from storage. \n"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-s", "--storage", type=str,
@@ -35,6 +46,14 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def transform_info(src_obj: Dict[str, Any]) -> Dict[str, List[Any]]:
+    """ Transforms info from storage to a format for creating pandas DataFrame.
+
+    Args:
+        src_obj: Dictionary read from json in storage.
+
+    Returns:
+        The data in the format, compatible with creating pandas DataFrame.
+    """
     result: Dict[str, List[Any]] = OrderedDict()
     KEY: str = "description"
     VALUE: str = "value"
@@ -50,6 +69,12 @@ def transform_info(src_obj: Dict[str, Any]) -> Dict[str, List[Any]]:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Decides on the required format (LaTeX or MS Word) and
+    redirects to the corresponding function.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     if args.format == 'tex':
         process_tex(args)
     elif args.format == 'docx':
@@ -59,6 +84,11 @@ def main(args: argparse.Namespace) -> None:
 
 
 def process_docx(args: argparse.Namespace) -> None:
+    """ Exports dataset information from storage to Word Format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     INFO_JSON: str = "info.json"
@@ -83,6 +113,11 @@ def process_docx(args: argparse.Namespace) -> None:
 
 
 def process_tex(args: argparse.Namespace) -> None:
+    """ Exports dataset information from storage to LaTeX format.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     storage_path: str = os.path.abspath(args.storage)
     export_path: str = os.path.abspath(args.export)
     INFO_JSON: str = "info.json"

@@ -14,6 +14,8 @@ from typing import TextIO
 import os
 import json
 import argparse
+import pathlib
+import sys
 
 from collections import OrderedDict
 
@@ -22,9 +24,15 @@ import numpy as np
 
 import docx
 
-from utils import pandas2docx
-from utils import make_dataset_title
-from utils import rename_algo
+if __name__ == '__main__':
+    _file_path: pathlib.Path = pathlib.Path(__file__)
+    sys.path.append(str(_file_path.absolute().parent))
+    sys.path.append(str(_file_path.absolute().parent.parent))
+    sys.path.append(str(_file_path.absolute().parent.parent.parent))
+
+from process.make_table.utils import pandas2docx
+from process.make_table.utils import make_dataset_title
+from process.make_table.utils import rename_algo
 
 
 def parse_arguments() -> argparse.Namespace:

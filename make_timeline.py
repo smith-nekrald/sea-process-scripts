@@ -12,12 +12,18 @@ from typing import List
 import os
 import sys
 import argparse
+import pathlib
 import logging
 
 import pandas as pd
 import xlsxwriter
 
-from table_utils import pandas2xlsx_transposed
+if __name__ == '__main__':
+    _file_path: pathlib.Path = pathlib.Path(__file__)
+    sys.path.append(str(_file_path.absolute().parent))
+    sys.path.append(str(_file_path.absolute().parent.parent))
+
+from process.table_utils import pandas2xlsx_transposed
 
 file_path: str = os.path.abspath(__file__)
 module_path: str = os.path.join(os.path.dirname(file_path), "../data")

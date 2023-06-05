@@ -11,15 +11,23 @@ from typing import List
 
 import os
 import argparse
+import sys
+import pathlib
 import logging
 
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from img_utils import read_summary
-from img_utils import config_seaborn
-from img_utils import general_argument_parse
-from img_utils import make_dataset_title
+if __name__ == '__main__':
+    _file_path: pathlib.Path = pathlib.Path(__file__)
+    sys.path.append(str(_file_path.absolute().parent))
+    sys.path.append(str(_file_path.absolute().parent.parent))
+    sys.path.append(str(_file_path.absolute().parent.parent))
+
+from process.img_make.img_utils import read_summary
+from process.img_make.img_utils import config_seaborn
+from process.img_make.img_utils import general_argument_parse
+from process.img_make.img_utils import make_dataset_title
 
 
 def parse_arguments() -> argparse.Namespace:

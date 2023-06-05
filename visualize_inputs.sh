@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Script for input visualizations. Forms input graph and event timeline.
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queenu.ca
+# (c) Smith School of Business, 2023
+
 set -uexo pipefail
 
 script_path=`readlink -f "${BASH_SOURCE[0]}"`

@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 
+# Bash script to parse and collect information from launch directory into storage.
+# Also exports summaries and tables into LaTeX and Microsoft Word.
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 set -uexo pipefail
 
 script_path=`readlink -f "${BASH_SOURCE[0]}"`

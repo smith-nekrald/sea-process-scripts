@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Executable script to create visualization for input graph depicting vessel ways."""
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import List
 from typing import Any
@@ -22,6 +28,11 @@ from generation.input_data import InputData
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Visualizes Input Graph"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
@@ -33,6 +44,12 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Reads InputData from input.txt and creates graph
+    depicting vessel routes.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     INPUT_TXT: str = "input.txt"
 
     assert os.path.isdir(args.dataset)
@@ -53,7 +70,8 @@ def main(args: argparse.Namespace) -> None:
             0: 'red', 1: 'blue', 2: 'green', 3: 'yellow', 4: 'black',
             5: 'brown', 6: 'white', None: 'red'}
 
-    id2color: List[str] = ['red', 'green', 'blue',  'black', 'brown', 'pink', 'violet', 'yellow']
+    id2color: List[str] = ['red', 'green', 'blue',  'black',
+                           'brown', 'pink', 'violet', 'yellow']
 
     color_id: int = -1
     colors: List[str] = list()

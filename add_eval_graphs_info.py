@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""Executable script to add evaluation information and gradient method information to storage."""
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Dict
 from typing import TextIO
 from typing import Any
@@ -14,6 +20,11 @@ from collections import OrderedDict
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Adds launch information."
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
@@ -29,6 +40,11 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def process_gm(args: argparse.Namespace) -> None:
+    """ Parses gradient methods logs and updates gm_stats.json with obtained information.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     JSON_FILE: str = "gm_stats.json"
 
     storage_path: str = os.path.abspath(args.storage)
@@ -98,6 +114,14 @@ def process_gm(args: argparse.Namespace) -> None:
 
 
 def list2nums(array: List[Any]) -> List[Union[float, int]]:
+    """ Converts array with strings, integers or floats into  a list of integers or floats.
+
+    Args:
+        array: Initial array to convert.
+
+    Returns:
+        The converted array.
+    """
     result: List[Union[float, int]] = list()
     for item in array:
         number: Union[float, int]
@@ -110,6 +134,11 @@ def list2nums(array: List[Any]) -> List[Union[float, int]]:
 
 
 def process_eval(args: argparse.Namespace) -> None:
+    """ Parses evaluation story and saves to eval_stats.json in storage.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     JSON_FILE: str = "eval_stats.json"
 
     storage_path: str = os.path.abspath(args.storage)
@@ -216,6 +245,11 @@ def process_eval(args: argparse.Namespace) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     assert os.path.isdir(args.dataset)
     if not os.path.exists(args.storage):
         os.makedirs(args.storage)
@@ -227,4 +261,3 @@ def main(args: argparse.Namespace) -> None:
 if __name__ == '__main__':
     args: argparse.Namespace = parse_arguments()
     main(args)
-

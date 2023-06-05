@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# Bash script to create images based on the information accumulated in storage.
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 set -uexo pipefail
 
 script_path=`readlink -f "${BASH_SOURCE[0]}"`

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+""" Exports information from logdir into storage. Parses short_ouput_file.txt,
+long_output_file.txt and evaluation.log. Executable script.
+"""
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import TextIO
 from typing import Dict
 from typing import Any
@@ -20,20 +28,31 @@ import numpy as np
 
 
 def parse_arguments() -> argparse.Namespace:
-    description: str = "Adds launch information."
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
+    description: str = "Adds launch information to storage."
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
-            help="Path to the dataset folder inside logdir.")
-    parser.add_argument("-s", "--storage", type=str, required=True, help="Path to storage.")
+                        help="Path to the dataset folder inside logdir.")
+    parser.add_argument("-s", "--storage", type=str,
+                        required=True, help="Path to storage.")
     parser.add_argument("-f", "--force", action="store_true",
-            help="Erase previous results if found.")
+                        help="Erase previous results if found.")
     parser.add_argument("--suffix", type=str, default="",
-            help="Suffix to LR and Benders launches depending on method.")
+                        help="Suffix to LR and Benders launches depending on method.")
     args: argparse.Namespace = parser.parse_args()
     return args
 
 
 def process_long(args: argparse.Namespace) -> None:
+    """ Parses long_ouput_file.txt and updates performance.json in storage.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     LONG_OUTPUT_FILE: str = "long_output_file.txt"
     ALGO_PERFORMANCE_FILE: str = "performance.json"
 
@@ -132,6 +151,11 @@ def process_long(args: argparse.Namespace) -> None:
 
 
 def process_short(args: argparse.Namespace) -> None:
+    """ Reads short_output_file.txt and updates compare.json in storage.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     SHORT_OUTPUT_FILE: str = "short_output_file.txt"
     ALGO_COMPARE_FILE: str = "compare.json"
 
@@ -208,10 +232,23 @@ def process_short(args: argparse.Namespace) -> None:
 
 
 def time_from_line(line: str) -> datetime.datetime:
+    """ Converts string to datetime.
+
+    Args:
+        line: String with date-time.
+
+    Returns:
+        Datetime object, converted from line.
+    """
     return dateutil.parser.parse(line)
 
 
 def process_time(args: argparse.Namespace) -> None:
+    """ Reads evaluation.log and updates time.json in storage.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     LOG_FILE: str; TARGET_JSON: str
     LOG_FILE, TARGET_JSON = "evaluation.log", "time.json"
 
@@ -255,7 +292,7 @@ def process_time(args: argparse.Namespace) -> None:
         line: str
         for line in f_log:
             tokens: List[str] = line.strip().split()
-            if "Started evaluation for algorithm:"  in line:
+            if "Started evaluation for algorithm:" in line:
                 start_line: str = tokens[0] + " " + tokens[1]
                 algo_now: str = tokens[-1]
                 time_start: datetime.datetime = time_from_line(start_line)
@@ -292,6 +329,11 @@ def process_time(args: argparse.Namespace) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     assert os.path.isdir(args.dataset)
     if not os.path.exists(args.storage):
         os.makedirs(args.storage)

@@ -1,3 +1,9 @@
+""" Commonly used methods and utilities for processing Excel tables. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queenu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Any
 
 import pandas as pd
@@ -5,6 +11,13 @@ import xlsxwriter
 
 
 def pandas2xlsx_transposed(df: pd.DataFrame, workbook: xlsxwriter.Workbook) -> None:
+    """ Exports Pandas DataFrame to Excel workbook and colors cells in specific colors.
+    Especially designed for timeline coloring.
+
+    Args:
+        df: DataFrame with timeline information.
+        workbook: Excel workbook to write the timeline into.
+    """
     worksheet: Any = workbook.add_worksheet()
     std_format: Any = workbook.add_format()
 

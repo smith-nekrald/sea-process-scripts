@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+""" Executable script. Reads events from input.txt and form timeline with event types and
+real times. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import Type
 from typing import List
 
@@ -6,9 +13,11 @@ import os
 import sys
 import argparse
 import logging
-from table_utils import pandas2xlsx_transposed
+
 import pandas as pd
 import xlsxwriter
+
+from table_utils import pandas2xlsx_transposed
 
 file_path: str = os.path.abspath(__file__)
 module_path: str = os.path.join(os.path.dirname(file_path), "../data")
@@ -19,6 +28,11 @@ from generation.input_data import InputData
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Makes Event Timeline"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
@@ -30,6 +44,12 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Reads events from input.txt and forms a timeline with
+    event types and real times.
+
+    Args:
+        args: Namespace with parsed arguments.
+    """
     INPUT_TXT: str = "input.txt"
     assert os.path.isdir(args.dataset)
     dataset_path: str = os.path.abspath(args.dataset)

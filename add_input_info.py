@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+""" Executable script to add InputData information from input.txt to storage. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2023
+
 from typing import TextIO
 from typing import Dict
 from typing import Any
@@ -22,6 +28,11 @@ from generation.input_data import InputData
 
 
 def parse_arguments() -> argparse.Namespace:
+    """ Defines and parses CLI arguments.
+
+    Returns:
+        Namespace with parsed CLI arguments.
+    """
     description: str = "Adds dataset info. \n"
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description)
     parser.add_argument("-d", "--dataset", type=str, required=True,
@@ -35,6 +46,12 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main(args: argparse.Namespace) -> None:
+    """ Executable entry point. Parses information from input.txt and stores into storage
+    to info.json.
+
+    Args:
+        args: Namespace with parsed CLI arguments.
+    """
     INPUT_TXT: str = "input.txt"
     SET_INFO_FILE: str = "info.json"
 

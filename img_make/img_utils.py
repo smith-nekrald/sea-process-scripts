@@ -28,6 +28,7 @@ def rename_algo(algo: str) -> str:
         The modified algorithm name.
     """
     algo = algo.replace("StrategicAlgorithm:<", "")
+    algo = algo.replace("Algorithm:<", "")
     algo = algo.replace(">", "")
     algo = algo.replace(",", "\n")
     algo = algo.replace("det_cut_plane", "dcp")
@@ -100,7 +101,7 @@ def make_dataset_title(folder_name: str) -> str:
     demand_type: str= tokens[-2].capitalize()
     result_template: str = "{}-P{}-V{}-{}"
     return result_template.format(set_type, port_cnt, vessel_cnt, demand_type)
-    
+
 
 def config_seaborn(sns: Any) -> None:
     """ Common configuration for seaborn plot module.

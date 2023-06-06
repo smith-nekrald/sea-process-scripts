@@ -76,10 +76,10 @@ def transform_compare(src_obj: List[Dict[str, Any]]) -> Dict[str, List[Any]]:
     entry: Dict[str, Any]
     for entry in src_obj:
         result[WIN].append(entry[WIN].replace("StrategicAlgorithm", "").replace(
-            "<", "").replace(">","").replace(":", ""))
+            "Algorithm", "").replace("<", "").replace(">","").replace(":", ""))
         result[WIN][-1] = rename_algo(result[WIN][-1])
         result[LOS].append(entry[LOS].replace("StrategicAlgorithm", "").replace(
-            "<", "").replace(">","").replace(":", ""))
+            "Algorithm", "").replace( "<", "").replace(">","").replace(":", ""))
         result[LOS][-1] = rename_algo(result[LOS][-1])
         result[CONF].append(entry[CONF])
     return result

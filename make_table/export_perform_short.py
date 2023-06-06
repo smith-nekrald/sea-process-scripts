@@ -197,7 +197,7 @@ def process_docx(args: argparse.Namespace) -> None:
             key: str; launch: Dict[str, Any]
             for key, launch in perform_obj.items():
                 key = key.replace("<", "").replace(">", "").replace(
-                        "StrategicAlgorithm", "").replace(":", "")
+                        "StrategicAlgorithm", "").replace("Algorithm", "").replace(":", "")
                 expand_summary(launch, result_cnt, result_prf, key)
 
             pd_summary_cnt: pd.DataFrame = pd.DataFrame.from_dict(result_cnt)

@@ -44,6 +44,7 @@ def rename_algo(algo: str) -> str:
         The created human-readable algorithm name.
     """
     algo = algo.replace("StrategicAlgorithm:<", "")
+    algo = algo.replace("Algorithm:<", "")
     algo = algo.replace(">", "")
     algo = algo.replace("det_cut_plane", "dcp")
     algo = algo.replace("_spot", "")

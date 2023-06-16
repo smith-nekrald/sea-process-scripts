@@ -136,8 +136,8 @@ def main(args: argparse.Namespace) -> None:
     algo2spot_profit_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
     algo2long_profit_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
     algo2spot_book_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
-    algo2spot_taken_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
-    algo2long_taken_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2spot_shipped_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
+    algo2long_shipped_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
     algo2empty_now: Dict[str, Tuple[List[float], List[float]]] = OrderedDict()
 
     algo_name: str; data: Dict[str, Any]
@@ -159,10 +159,10 @@ def main(args: argparse.Namespace) -> None:
         spot_bookings_now: List[float] = eval_story["spot_bookings_count_now"]
         algo2spot_book_now[algo] = (spot_bookings_now, real_times)
 
-        spot_taken_now: List[float] = eval_story["spot_container_count_now"]
-        algo2spot_taken_now[algo] = (spot_taken_now, real_times)
-        long_taken_now: List[float] = eval_story["long_container_count_now"]
-        algo2long_taken_now[algo] = (long_taken_now, real_times)
+        spot_shipped_now: List[float] = eval_story["spot_container_count_now"]
+        algo2spot_shipped_now[algo] = (spot_shipped_now, real_times)
+        long_shipped_now: List[float] = eval_story["long_container_count_now"]
+        algo2long_shipped_now[algo] = (long_shipped_now, real_times)
 
         empty_count_now: List[float] = eval_story["empty_containers_count_now"]
         algo2empty_now[algo] = (empty_count_now, real_times)
@@ -196,40 +196,41 @@ def main(args: argparse.Namespace) -> None:
     # Part 1: Comparing all algorithms by a fixed parameter.
     params_fixed: List[Dict[str, Tuple[List[float], List[float]]]] = [
         algo2past, algo2sum, algo2future, algo2spot_profit_now, algo2long_profit_now,
-        algo2spot_book_now, algo2spot_taken_now, algo2long_taken_now, algo2empty_now]
+        algo2spot_book_now, algo2spot_shipped_now, algo2long_shipped_now, algo2empty_now]
     titles: List[str] = [
         "Profit by Time", "Profit+Estimation by Time", "Estimation by Time",
         "Spot Profit by Time", "Allotment Profit by Time", "Spot Bookings by Time",
-        "Spot Taken by Time", "Long Taken by Time", "Empty Count by Time"]
+        "Spot Shipped by Time", "Long Shipped by Time", "Empty Count by Time"]
     templates: List[str] = [
         "profit_{}.png", "sum_{}.png", "future_{}.png", "spot_profit_{}.png",
-        "allotment_profit_{}.png", "spot_bookings_{}.png", "spot_taken_{}.png",
-        "allotment_taken_{}.png", "empty_{}.png"]
+        "allotment_profit_{}.png", "spot_bookings_{}.png", "spot_shipped_{}.png",
+        "allotment_shipped_{}.png", "empty_{}.png"]
     plot_algo_comparison(params_fixed, titles, templates, export_path, dataset_name)
 
     # Part 2: For each algorithm, drawing different curves on same plot.
     # 1: Past, Sum, Future
     # 2: Spot Profit, Long Profit
-    # 3: Spot Taken, Long Taken, Empty Taken
+    # 3: Spot Shipped, Long Shipped, Empty Shipped
     algo_names: List[str] = list(algo2past.keys())
     algo: str
     for algo in algo_names:
         tuned_name: str = algo.replace("\n","_").replace(" ", "_")
         templates: List[str] = ["past_sum_future_{}_{}.png",
                                 "spot_long_profit_{}_{}.png",
-                                "spot_long_empty_taken_{}_{}.png"]
+                                "spot_long_empty_shipped_{}_{}.png"]
         files: List[str] = [item.format(dataset_name, tuned_name) for item in templates]
         params: List[List[List[float]]] = [
             [algo2past[algo][0]],
             [algo2spot_profit_now[algo][0], algo2long_profit_now[algo][0]],
-            [algo2spot_taken_now[algo][0], algo2long_taken_now[algo][0], algo2empty_now[algo][0]]
+            [algo2spot_shipped_now[algo][0], algo2long_shipped_now[algo][0],
+                algo2empty_now[algo][0]]
         ]
         index: Any = algo2past[algo][1]
         columns: List[List[str]] = [["Past Value"], ["Spot Profit", "Long Profit"],
-                                    ["Spot Taken",  "Long Taken", "Empty Taken"]]
+                                    ["Spot Shipped",  "Long Shipped", "Empty Shipped"]]
         title_templates: List[str] = [
             "Past, Sum, Future Values \n {} \n {}", "Spot and Long Profit \n {} \n {}",
-            "Spot-Long-Empty Taken \n {} \n {}"]
+            "Spot-Long-Empty Shipped \n {} \n {}"]
         titles: List[str] = [
             item.format(make_dataset_title(dataset_name), tuned_name) for item in title_templates]
         algo: str

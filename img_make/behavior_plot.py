@@ -61,9 +61,9 @@ def main(args: argparse.Namespace) -> None:
     algo2full_profit: Dict[str, float] = OrderedDict()
     algo2allotment_profit: Dict[str, float] = OrderedDict()
     algo2spot_profit: Dict[str, float] = OrderedDict()
-    algo2taken_spot: Dict[str, float] = OrderedDict()
-    algo2taken_long: Dict[str, float] = OrderedDict()
-    algo2taken_empty: Dict[str, int] = OrderedDict()
+    algo2shipped_spot: Dict[str, float] = OrderedDict()
+    algo2shipped_long: Dict[str, float] = OrderedDict()
+    algo2shipped_empty: Dict[str, int] = OrderedDict()
     algo2booked_spot: Dict[str, float] = OrderedDict()
     algo2booked_long: Dict[str, float] = OrderedDict()
     algorithms: List[str] = list()
@@ -76,9 +76,9 @@ def main(args: argparse.Namespace) -> None:
         algo2full_profit[algo] = float(map_dict["full_profit"])
         algo2allotment_profit[algo] = float(map_dict["allotment_profit"])
         algo2spot_profit[algo] = float(map_dict["spot_profit"])
-        algo2taken_spot[algo] = float(map_dict["spot_market_containers"])
-        algo2taken_long[algo] = float(map_dict["allotment_market_containers"])
-        algo2taken_empty[algo] = int(map_dict["empty_container_sum"])
+        algo2shipped_spot[algo] = float(map_dict["spot_market_containers"])
+        algo2shipped_long[algo] = float(map_dict["allotment_market_containers"])
+        algo2shipped_empty[algo] = int(map_dict["empty_container_sum"])
         algo2booked_spot[algo] = float(map_dict["bookings_spot"])
         algo2booked_long[algo] = float(map_dict["bookings_allotment"])
         algorithms.append(algo)
@@ -86,41 +86,41 @@ def main(args: argparse.Namespace) -> None:
     storage_feed: List[List[Dict[str, Any]]] = [
         [algo2full_profit],
         [algo2allotment_profit, algo2spot_profit],
-        [algo2taken_spot, algo2taken_long],
+        [algo2shipped_spot, algo2shipped_long],
         [algo2booked_spot, algo2booked_long],
-        [algo2taken_empty],
-        [algo2booked_spot, algo2taken_spot],
-        [algo2booked_long, algo2taken_long]
+        [algo2shipped_empty],
+        [algo2booked_spot, algo2shipped_spot],
+        [algo2booked_long, algo2shipped_long]
     ]
 
     type_feed: List[List[str]] = [
         ["Full Profit"],
         ["Allotment Profit", "Spot Profit"],
-        ["Taken Spot", "Taken Allotment"],
+        ["Shipped Spot", "Shipped Allotment"],
         ["Booked Spot", "Booked Allotment"],
-        ["Taken Empty"],
-        ["Booked Spot", "Taken Spot"],
-        ["Booked Allotment", "Taken Allotment"]
+        ["Shipped Empty"],
+        ["Booked Spot", "Shipped Spot"],
+        ["Booked Allotment", "Shipped Allotment"]
     ]
 
     save_templates: List[str] = [
         'full_profit_compare_{}.png',
         'spot_vs_allotment_profit_{}.png',
-        'taken_spot_vs_allotment_{}.png',
+        'shipped_spot_vs_allotment_{}.png',
         'booked_spot_vs_allotment_{}.png',
         'empty_compare_{}.png',
-        'booked_vs_taken_spot_{}.png',
-        'booked_vs_taken_allotment_{}.png'
+        'booked_vs_shipped_spot_{}.png',
+        'booked_vs_shipped_allotment_{}.png'
     ]
 
     title_templates: List[str] = [
         'Full Profit \n {}',
         'Spot vs Allotment Profit \n {}',
-        'Taken Containers: Spot vs Allotment \n {}',
+        'Shipped Containers: Spot vs Allotment \n {}',
         'Booked Containers: Spot vs Allotment \n {}',
         'Empty Containers \n {}',
-        'Spot Market: Booked vs Taken \n {}',
-        'Allotment Market: Booked vs Taken \n {}'
+        'Spot Market: Booked vs Shipped \n {}',
+        'Allotment Market: Booked vs Shipped \n {}'
     ]
 
     file_names: List[str] = [item.format(dataset_name) for item in save_templates]

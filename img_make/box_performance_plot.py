@@ -58,8 +58,8 @@ def main(args: argparse.Namespace) -> None:
     profits: List[float] = list()
     spot_profits: List[float] = list()
     allotment_profits: List[float] = list()
-    taken_spot: List[float] = list()
-    taken_allotment: List[float] = list()
+    shipped_spot: List[float] = list()
+    shipped_allotment: List[float] = list()
     empty_count: List[int] = list()
     booked_spot: List[float] = list()
     keys: List[str] = list()
@@ -73,8 +73,8 @@ def main(args: argparse.Namespace) -> None:
                 profits.append(float(map_dict["full_profit"]))
                 spot_profits.append(float(map_dict["spot_profit"]))
                 allotment_profits.append(float(map_dict["allotment_profit"]))
-                taken_spot.append(float(map_dict["spot_market_containers"]))
-                taken_allotment.append(float(map_dict["allotment_market_containers"]))
+                shipped_spot.append(float(map_dict["spot_market_containers"]))
+                shipped_allotment.append(float(map_dict["allotment_market_containers"]))
                 empty_count.append(int(map_dict["empty_container_sum"]))
                 booked_spot.append(float(map_dict["bookings_spot"]))
                 keys.append(algo)
@@ -83,8 +83,8 @@ def main(args: argparse.Namespace) -> None:
         'Total Profit': profits,
         'Algo': keys,
         'Spot Net Profit': spot_profits,
-        'Spot Market Shipped': taken_spot,
-        'Allotment Market Shipped': taken_allotment,
+        'Spot Market Shipped': shipped_spot,
+        'Allotment Market Shipped': shipped_allotment,
         'Empty Shipped': empty_count,
         'Total Booked Spot': booked_spot,
         'Allotment Net Profit': allotment_profits})

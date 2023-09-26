@@ -94,7 +94,7 @@ def main(args: argparse.Namespace) -> None:
     data["arc_count" ] = len(input_data.array_arcs)
     data["allotment_count"] = len(input_data.array_allotments)
     data["itineraries_count"] = len(input_data.array_itineraries)
-    data["event_count"] = len(input_data.array_itineraries)
+    data["event_count"] = len(input_data.array_events)
 
     INF: float = 1e100
     min_event_time: float = INF

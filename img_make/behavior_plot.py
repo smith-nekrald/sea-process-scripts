@@ -5,6 +5,7 @@ behavior on a fixed single market data. """
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import Any
@@ -104,13 +105,13 @@ def main(args: argparse.Namespace) -> None:
     ]
 
     save_templates: List[str] = [
-        'full_profit_compare_{}.png',
-        'spot_vs_allotment_profit_{}.png',
-        'shipped_spot_vs_allotment_{}.png',
-        'booked_spot_vs_allotment_{}.png',
-        'empty_compare_{}.png',
-        'booked_vs_shipped_spot_{}.png',
-        'booked_vs_shipped_allotment_{}.png'
+        'full_profit_compare_{}.eps',
+        'spot_vs_allotment_profit_{}.eps',
+        'shipped_spot_vs_allotment_{}.eps',
+        'booked_spot_vs_allotment_{}.eps',
+        'empty_compare_{}.eps',
+        'booked_vs_shipped_spot_{}.eps',
+        'booked_vs_shipped_allotment_{}.eps'
     ]
 
     title_templates: List[str] = [
@@ -128,8 +129,8 @@ def main(args: argparse.Namespace) -> None:
                               for item in title_templates]
     scales: List[Optional[str]] = ['log', 'log', None, None, None, None, None ]
 
-    title: str; scale: Optional[str]; png: str;  types: List[str]; storages: List[Dict[str, Any]]
-    for storages, types, png, scale, title in zip(
+    title: str; scale: Optional[str]; eps: str;  types: List[str]; storages: List[Dict[str, Any]]
+    for storages, types, eps, scale, title in zip(
             storage_feed, type_feed, file_names, scales, plot_titles):
         algo_list: List[str] = list()
         amount_list: List[Any] = list()
@@ -152,7 +153,7 @@ def main(args: argparse.Namespace) -> None:
             ax.set_yscale(scale)
         plt.title(title)
         plt.gcf().set_size_inches(14.7, 9.27)
-        plt.savefig(os.path.join(export_path, png))
+        plt.savefig(os.path.join(export_path, eps))
         plt.clf()
 
 

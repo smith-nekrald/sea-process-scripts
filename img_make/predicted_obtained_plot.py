@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import List
 from typing import Dict
@@ -202,9 +203,9 @@ def main(args: argparse.Namespace) -> None:
         "Spot Profit by Time", "Allotment Profit by Time", "Spot Bookings by Time",
         "Spot Shipped by Time", "Long Shipped by Time", "Empty Count by Time"]
     templates: List[str] = [
-        "profit_{}.png", "sum_{}.png", "future_{}.png", "spot_profit_{}.png",
-        "allotment_profit_{}.png", "spot_bookings_{}.png", "spot_shipped_{}.png",
-        "allotment_shipped_{}.png", "empty_{}.png"]
+        "profit_{}.eps", "sum_{}.eps", "future_{}.eps", "spot_profit_{}.eps",
+        "allotment_profit_{}.eps", "spot_bookings_{}.eps", "spot_shipped_{}.eps",
+        "allotment_shipped_{}.eps", "empty_{}.eps"]
     plot_algo_comparison(params_fixed, titles, templates, export_path, dataset_name)
 
     # Part 2: For each algorithm, drawing different curves on same plot.
@@ -215,9 +216,9 @@ def main(args: argparse.Namespace) -> None:
     algo: str
     for algo in algo_names:
         tuned_name: str = algo.replace("\n","_").replace(" ", "_")
-        templates: List[str] = ["past_sum_future_{}_{}.png",
-                                "spot_long_profit_{}_{}.png",
-                                "spot_long_empty_shipped_{}_{}.png"]
+        templates: List[str] = ["past_sum_future_{}_{}.eps",
+                                "spot_long_profit_{}_{}.eps",
+                                "spot_long_empty_shipped_{}_{}.eps"]
         files: List[str] = [item.format(dataset_name, tuned_name) for item in templates]
         params: List[List[List[float]]] = [
             [algo2past[algo][0]],
@@ -258,15 +259,15 @@ def plot_algo_properties(params: List[List[List[float]]], index: Any,
         export_path: Path to the common save place, s.t. the saving place is
             os.path.join(export_path, files[idx]).
     """
-    data: List[List[float]]; cols: List[str]; title: str; png: str
-    for data, cols, title, png in zip(params, columns, titles, files):
+    data: List[List[float]]; cols: List[str]; title: str; eps: str
+    for data, cols, title, eps in zip(params, columns, titles, files):
         wide_df: pd.DataFrame = pd.DataFrame(np.array(data).T, index, cols)
         ax: Any = sns.lineplot(data=wide_df, dashes=False)
         ax.set_xlabel("Time from start (in days)")
         ax.set_ylabel("Amount")
         plt.title(title)
         plt.gcf().set_size_inches(14.7, 9.27)
-        plt.savefig(os.path.join(export_path, png))
+        plt.savefig(os.path.join(export_path, eps))
         plt.clf()
 
 
@@ -282,8 +283,8 @@ def plot_algo_comparison(params: List[Dict[str, Any]], titles: List[str],
         export_path: The folder for saving the images.
         dataset_name: The name of the dataset. Helps to create the name of export file.
     """
-    algo2stats: Dict[str, Any]; name: str; png: str
-    for algo2stats, name, png in zip(params, titles, templates):
+    algo2stats: Dict[str, Any]; name: str; eps: str
+    for algo2stats, name, eps in zip(params, titles, templates):
         values: List[float] = list()
         index: Any = None
         names: List[str] = list()
@@ -300,7 +301,7 @@ def plot_algo_comparison(params: List[Dict[str, Any]], titles: List[str],
         ax.set_xlabel("Time from start (in days)")
         ax.set_ylabel("Amount")
         plt.gcf().set_size_inches(14.7, 9.27)
-        plt.savefig(os.path.join(export_path, png.format(dataset_name)))
+        plt.savefig(os.path.join(export_path, eps.format(dataset_name)))
         plt.clf()
 
 

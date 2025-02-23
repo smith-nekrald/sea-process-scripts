@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import Any
@@ -89,9 +90,9 @@ def main(args: argparse.Namespace) -> None:
         'Total Booked Spot': booked_spot,
         'Allotment Net Profit': allotment_profits})
 
-    fn_keys: List[str] = ['profits_{}.png', 'spot_net_{}.png', 'allotment_net_{}.png',
-                          'spot_shipped_{}.png', 'allotment_shipped_{}.png',
-                          'empty_shipped_{}.png', 'booked_spot_{}.png']
+    fn_keys: List[str] = ['profits_{}.eps', 'spot_net_{}.eps', 'allotment_net_{}.eps',
+                          'spot_shipped_{}.eps', 'allotment_shipped_{}.eps',
+                          'empty_shipped_{}.eps', 'booked_spot_{}.eps']
     y_keys: List[str] = ['Total Profit', 'Spot Net Profit', 'Allotment Net Profit',
                          'Spot Market Shipped', 'Allotment Market Shipped',
                          'Empty Shipped', 'Total Booked Spot']

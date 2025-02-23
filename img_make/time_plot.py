@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import Any
@@ -68,7 +69,7 @@ def main(args: argparse.Namespace) -> None:
     ax.set_yscale('log')
     plt.gcf().set_size_inches(14.7, 9.27)
     plt.title('Time Consumption \n {}'.format(make_dataset_title(dataset_name)))
-    template: str = "time_{}.png"
+    template: str = "time_{}.eps"
     plt.savefig(os.path.join(export_path, template.format(dataset_name)))
     plt.clf()
 

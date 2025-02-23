@@ -7,41 +7,41 @@
         "artificial_ports_20_vessels_36_period_long_demand_linear_fast"
     ], 
     "standard_keys" : [
-        "{0}/box/profits_{1}.png",
-        "{0}/box/allotment_net_{1}.png",
-        "{0}/box/spot_net_{1}.png",
-        "{0}/box/spot_shipped_{1}.png",
-        "{0}/box/allotment_shipped_{1}.png",
-        "{0}/box/empty_shipped_{1}.png",
-        "{0}/box/booked_spot_{1}.png",
-        "{0}/behavior/spot_vs_allotment_profit_{1}.png",
-        "{0}/behavior/booked_vs_shipped_allotment_{1}.png",
-        "{0}/behavior/booked_vs_shipped_spot_{1}.png",
-        "{0}/behavior/booked_spot_vs_allotment_{1}.png",
-        "{0}/behavior/empty_compare_{1}.png",
-        "{0}/behavior/full_profit_compare_{1}.png",
-        "{0}/behavior/shipped_spot_vs_allotment_{1}.png",
-        "{0}/predicted_obtained/profit_{1}.png",
-        "{0}/predicted_obtained/spot_profit_{1}.png",
-        "{0}/predicted_obtained/allotment_profit_{1}.png",
-        "{0}/predicted_obtained/spot_shipped_{1}.png",
-        "{0}/predicted_obtained/allotment_shipped_{1}.png",
-        "{0}/predicted_obtained/empty_{1}.png",
-        "{0}/predicted_obtained/spot_bookings_{1}.png",
-        "{0}/timing/time_{1}.png",
-        "{0}/convergence/current_value_{1}.png",
-        "{0}/convergence/step_size_{1}.png"
+        "{0}/box/profits_{1}.eps",
+        "{0}/box/allotment_net_{1}.eps",
+        "{0}/box/spot_net_{1}.eps",
+        "{0}/box/spot_shipped_{1}.eps",
+        "{0}/box/allotment_shipped_{1}.eps",
+        "{0}/box/empty_shipped_{1}.eps",
+        "{0}/box/booked_spot_{1}.eps",
+        "{0}/behavior/spot_vs_allotment_profit_{1}.eps",
+        "{0}/behavior/booked_vs_shipped_allotment_{1}.eps",
+        "{0}/behavior/booked_vs_shipped_spot_{1}.eps",
+        "{0}/behavior/booked_spot_vs_allotment_{1}.eps",
+        "{0}/behavior/empty_compare_{1}.eps",
+        "{0}/behavior/full_profit_compare_{1}.eps",
+        "{0}/behavior/shipped_spot_vs_allotment_{1}.eps",
+        "{0}/predicted_obtained/profit_{1}.eps",
+        "{0}/predicted_obtained/spot_profit_{1}.eps",
+        "{0}/predicted_obtained/allotment_profit_{1}.eps",
+        "{0}/predicted_obtained/spot_shipped_{1}.eps",
+        "{0}/predicted_obtained/allotment_shipped_{1}.eps",
+        "{0}/predicted_obtained/empty_{1}.eps",
+        "{0}/predicted_obtained/spot_bookings_{1}.eps",
+        "{0}/timing/time_{1}.eps",
+        "{0}/convergence/current_value_{1}.eps",
+        "{0}/convergence/step_size_{1}.eps"
     ],
     "long_keys" : [
-        "{0}/predicted_obtained/past_sum_future_{1}_{2}.png",
-        "{0}/predicted_obtained/spot_long_empty_shipped_{1}_{2}.png",
-        "{0}/predicted_obtained/spot_long_profit_{1}_{2}.png"
+        "{0}/predicted_obtained/past_sum_future_{1}_{2}.eps",
+        "{0}/predicted_obtained/spot_long_empty_shipped_{1}_{2}.eps",
+        "{0}/predicted_obtained/spot_long_profit_{1}_{2}.eps"
     ],
     "spot_algo" : [
         "lr_ufgm",
         "ipopt"
     ],
     "long_algo" : [
-        "ipopt",
+        "ipopt"
     ]
 }

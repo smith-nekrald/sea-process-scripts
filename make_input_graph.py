@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import List
@@ -102,9 +103,9 @@ def main(args: argparse.Namespace) -> None:
     if not os.path.exists(export_path):
         os.makedirs(export_path)
     export_dot: str = os.path.join(export_path, '{}.dot'.format(dataset_name))
-    export_png: str = os.path.join(export_path, '{}.png'.format(dataset_name))
+    export_eps: str = os.path.join(export_path, '{}.eps'.format(dataset_name))
     write_dot(graph, export_dot)
-    sp.call(['dot', '-Tpng', export_dot, '-o', export_png])
+    sp.call(['dot', '-Tps', export_dot, '-o', export_eps])
 
 
 if __name__ == '__main__':

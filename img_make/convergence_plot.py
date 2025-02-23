@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import Any
@@ -75,7 +76,7 @@ def main(args: argparse.Namespace) -> None:
 
     goals: List[List[Any]] = [bests, vals, steps]
     names: List[str] = ["Best Value", "Current Value", "Step Size"]
-    files: List[str] = ["best_value_{}.png", "current_value_{}.png", "step_size_{}.png"]
+    files: List[str] = ["best_value_{}.eps", "current_value_{}.eps", "step_size_{}.eps"]
 
     target: List[Any]; title: str; template: str
     for target, title, template in zip(goals, names, files):
@@ -90,7 +91,7 @@ def main(args: argparse.Namespace) -> None:
         plt.savefig(os.path.join(export_path, template.format(dataset_name)))
         plt.clf()
 
- 
+
 if __name__ == '__main__':
     config_seaborn(sns)
     logging.basicConfig(level=logging.DEBUG)

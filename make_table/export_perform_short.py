@@ -161,7 +161,7 @@ def process_tex(args: argparse.Namespace) -> None:
             if args.add_title:
                 section_title: str = make_dataset_title(dataset_name)
                 out_file.write("\\normalsize\n\n")
-                out_file.write(f"\section{" + section_title + "}\n\n")
+                out_file.write("\section{" + section_title + "}\n\n")
 
             out_file.write("\\scriptsize \n\n")
             out_file.write(tex_summary_cnt)

@@ -83,7 +83,7 @@ def make_dataset_title(folder_name: str) -> str:
     result_title: str = result_template.format(
             set_type, port_cnt, vessel_cnt, demand_type)
     acceleration_form: str = tokens[-1].capitalize()
-    if acceleration_from == "Slow":
+    if acceleration_form == "Slow":
         result_title += "[Slow]"
     return  result_title
 

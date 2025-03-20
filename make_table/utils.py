@@ -50,13 +50,15 @@ def rename_algo(algo: str) -> str:
 
     algo = algo.replace("ipopt_allotment", "Fluid Allotment")
     algo = algo.replace("ipopt_spot", "Fluid Spot")
-    algo = algo.replace("lr_spot", "LR[ufgm] Spot")
+    algo = algo.replace("lr_spot_ufgm", "LR Spot")
+    algo = algo.replace("lr_spot_upgm", "LR Spot")
+    algo = algo.replace("lr_spot_cp", "LR Spot")
+    algo = algo.replace("lr_spot", "LR Spot")
     algo = algo.replace("baseline_allotment", "Baseline Allotment")
     algo = algo.replace("baseline_spot", "Baseline Spot")
     algo = algo.replace("benders_allotment", "Benders Allotment")
 
     algo_tokens: List[str] = algo.split(",")
-    algo_tokens = [item.capitalize() for item in algo_tokens]
     algo = "+".join(algo_tokens)
     return algo
 

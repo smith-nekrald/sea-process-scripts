@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import Any
@@ -151,9 +152,16 @@ def process_tex(args: argparse.Namespace) -> None:
                 expand_summary(launch, result_cnt, result_prf, key)
 
             pd_summary_cnt: pd.DataFrame = pd.DataFrame.from_dict(result_cnt)
-            tex_summary_cnt: str = pd_summary_cnt.to_latex(float_format='% 4.2f')
+            tex_summary_cnt: str = pd_summary_cnt.to_latex(
+                    float_format='% 4.2f', escape=True, index=False)
             pd_summary_prf: pd.DataFrame = pd.DataFrame.from_dict(result_prf)
-            tex_summary_prf: str = pd_summary_prf.to_latex(float_format='% 4.2f')
+            tex_summary_prf: str = pd_summary_prf.to_latex(
+                    float_format='% 4.2f', escape=True, index=False)
+
+            if args.add_title:
+                section_title: str = make_dataset_title(dataset_name)
+                out_file.write("\\normalsize\n\n")
+                out_file.write(f"\section{" + section_title + "}\n\n")
 
             out_file.write("\\scriptsize \n\n")
             out_file.write(tex_summary_cnt)
@@ -225,3 +233,4 @@ def main(args: argparse.Namespace) -> None:
 if __name__ == '__main__':
     args: argparse.Namespace = parse_arguments()
     main(args)
+

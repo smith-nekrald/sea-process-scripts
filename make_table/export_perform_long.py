@@ -6,6 +6,7 @@ long format, either to LaTeX or MS Word.
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import List
@@ -135,32 +136,38 @@ def process_tex(args: argparse.Namespace) -> None:
             perform_obj: Dict[str, Any] = json.load(
                 open(perform_json_path), object_pairs_hook=OrderedDict)
 
+            if args.add_title:
+                section_title: str = make_dataset_title(dataset_name)
+                out_file.write("\\normalsize\n\n")
+                out_file.write("\section{" + section_title + "}\n\n")
+
             key: str; launch: Dict[str, Any]
             for key, launch in perform_obj.items():
                 transformed_profit: Dict[str, List[Any]]; transformed_other: Dict[str, List[Any]]
                 transformed_profit, transformed_other = transform_launch_info(launch, args)
+
                 launch_data_profit: pd.DataFrame = pd.DataFrame.from_dict(transformed_profit)
                 launch_data_other: pd.DataFrame = pd.DataFrame.from_dict(transformed_other)
-                launch_tex_profit: str = launch_data_profit.to_latex(float_format='% 4.2f')
-                launch_tex_other: str = launch_data_other.to_latex(float_format='% 4.2f')
 
+                launch_tex_profit: str = launch_data_profit.to_latex(
+                        float_format='% 4.2f', index=False, escape=True)
+                launch_tex_other: str = launch_data_other.to_latex(
+                        float_format='% 4.2f', index=False, escape=True)
+
+                algo_key = rename_algo(key).replace("<", " ").replace(">", " ")
+                out_file.write("Algorithm: {} \n\n".format(algo_key.replace("_", "\_")))
                 out_file.write("\\footnotesize \n\n")
-                out_file.write("{ \\bf ")
-                key = rename_algo(key)
-                key = key.replace("<", " ")
-                key = key.replace(">", " ")
-                out_file.write("Dataset: {}\n\n".format(
-                    make_dataset_title(dataset_name)))
-                out_file.write("{} ".format(key.replace("_", "\_")))
-                out_file.write("}\n\n\n")
 
+                out_file.write("\\begin{center}\n\n")
                 out_file.write(launch_tex_profit)
                 out_file.write("\n\n")
-                out_file.write("\\tiny \n\n")
+                out_file.write("\\end{center}\n\n")
+
                 out_file.write("\\begin{center}\n\n")
                 out_file.write(launch_tex_other)
-                out_file.write("\\end{center}\n\n")
                 out_file.write("\n\n")
+                out_file.write("\\end{center}\n\n")
+
                 out_file.write("\\pagebreak \n\n")
 
     if args.add_title:
@@ -191,13 +198,15 @@ def process_docx(args: argparse.Namespace) -> None:
                 assert os.path.isfile(json_path)
             perform_obj: Dict[str, Any] = json.load(
                 open(perform_json_path), object_pairs_hook=OrderedDict)
+            doc.add_heading(make_dataset_title(dataset_name), level=1)
             key: str; launch: Dict[str, Any]
             for key, launch in perform_obj.items():
                 transformed_profit: Dict[str, List[Any]]; transformed_other: Dict[str, List[Any]]
                 transformed_profit, transformed_other = transform_launch_info(launch, args)
                 launch_data_profit: pd.DataFrame = pd.DataFrame.from_dict(transformed_profit)
                 launch_data_other: pd.DataFrame = pd.DataFrame.from_dict(transformed_other)
-                pandas2docx(launch_data_profit, doc, make_dataset_title(dataset_name), lvl=2)
+                algo_key = rename_algo(key).replace("<", " ").replace(">", " ")
+                pandas2docx(launch_data_profit, doc, f" Algorithm: {algo_key} ", lvl=2)
                 pandas2docx(launch_data_other, doc)
     doc.save(export_path)
 

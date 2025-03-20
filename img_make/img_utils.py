@@ -3,6 +3,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Any
 from typing import List
@@ -17,25 +18,8 @@ import json
 
 from collections import OrderedDict
 
-
-def rename_algo(algo: str) -> str:
-    """ Makes algorithm name shorter and more readable.
-
-    Args:
-        algo: The name of the algorithm (original).
-
-    Returns:
-        The modified algorithm name.
-    """
-    algo = algo.replace("StrategicAlgorithm:<", "")
-    algo = algo.replace("Algorithm:<", "")
-    algo = algo.replace(">", "")
-    algo = algo.replace(",", "\n")
-    algo = algo.replace("det_cut_plane", "dcp")
-    algo = algo.replace("_spot", "")
-    algo = algo.replace("_allotment", "")
-    algo = algo.replace("benders", "brs")
-    return algo
+from process.make_table.utils import rename_algo
+from process.make_table.utils import make_dataset_title
 
 
 def general_argument_parse(description: str) -> argparse.Namespace:
@@ -81,28 +65,6 @@ def read_summary(args: argparse.Namespace, trg_json: str) -> Tuple[Dict[str, Any
     return summary, dataset_name, export_path
 
 
-def make_dataset_title(folder_name: str) -> str:
-    """ Creates dataset title by folder name.
-
-    Args:
-        folder_name: The name of the dataset folder.
-
-    Returns:
-        The dataset title.
-    """
-    if "/" in folder_name or "\\" in folder_name:
-        raise ValueError("Wrong folder name format!")
-    if folder_name.startswith("data_"):
-        folder_name = folder_name.replace("data_", "")
-    tokens: List[str] = folder_name.strip().split("_")
-    set_type: str = tokens[0].capitalize()
-    port_cnt: str = tokens[2]
-    vessel_cnt: str = tokens[4]
-    demand_type: str= tokens[-2].capitalize()
-    result_template: str = "{}-P{}-V{}-{}"
-    return result_template.format(set_type, port_cnt, vessel_cnt, demand_type)
-
-
 def config_seaborn(sns: Any) -> None:
     """ Common configuration for seaborn plot module.
 
@@ -110,3 +72,4 @@ def config_seaborn(sns: Any) -> None:
         sns: Simplified name for imported seaborn.
     """
     sns.set(font_scale=1.5)
+

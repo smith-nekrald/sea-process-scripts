@@ -3,6 +3,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Optional
 from typing import Any
@@ -46,10 +47,17 @@ def rename_algo(algo: str) -> str:
     algo = algo.replace("StrategicAlgorithm:<", "")
     algo = algo.replace("Algorithm:<", "")
     algo = algo.replace(">", "")
-    algo = algo.replace("det_cut_plane", "dcp")
-    algo = algo.replace("_spot", "")
-    algo = algo.replace("_allotment", "")
-    algo = algo.replace("benders", "brs")
+
+    algo = algo.replace("ipopt_allotment", "Fluid Allotment")
+    algo = algo.replace("ipopt_spot", "Fluid Spot")
+    algo = algo.replace("lr_spot", "LR[ufgm] Spot")
+    algo = algo.replace("baseline_allotment", "Baseline Allotment")
+    algo = algo.replace("baseline_spot", "Baseline Spot")
+    algo = algo.replace("benders_allotment", "Benders Allotment")
+
+    algo_tokens: List[str] = algo.split(",")
+    algo_tokens = [item.capitalize() for item in algo_tokens]
+    algo = "+".join(algo_tokens)
     return algo
 
 
@@ -72,4 +80,10 @@ def make_dataset_title(folder_name: str) -> str:
     vessel_cnt: str = tokens[4]
     demand_type: str = tokens[-2].capitalize()
     result_template: str = "{}-P{}-V{}-{}"
-    return result_template.format(set_type, port_cnt, vessel_cnt, demand_type)
+    result_title: str = result_template.format(
+            set_type, port_cnt, vessel_cnt, demand_type)
+    acceleration_form: str = tokens[-1].capitalize()
+    if acceleration_from == "Slow":
+        result_title += "[Slow]"
+    return  result_title
+

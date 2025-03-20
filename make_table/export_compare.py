@@ -5,6 +5,7 @@ Microsoft Word and LaTeX formats are supported. """
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import List
@@ -121,7 +122,13 @@ def process_tex(args: argparse.Namespace) -> None:
                 open(compare_json_path), object_pairs_hook=OrderedDict)
             transformed_cmp: Dict[str, List[Any]] = transform_compare(compare_obj)
             pd_compare: pd.DataFrame = pd.DataFrame.from_dict(transformed_cmp)
-            tex_compare: str = pd_compare.to_latex(float_format='% 4.2f')
+            tex_compare: str = pd_compare.to_latex(
+                    float_format='% 4.2f', escape=True, index=False)
+
+            if args.add_title:
+                section_title: str = make_dataset_title(dataset_name)
+                out_file.write("\\normalsize\n\n")
+                out_file.write("\section{" + section_title + "}\n\n")
 
             out_file.write("\\footnotesize \n\n")
             out_file.write(tex_compare)

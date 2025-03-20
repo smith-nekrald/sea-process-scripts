@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import TextIO
 from typing import Tuple
@@ -96,7 +97,7 @@ def process_tex(args: argparse.Namespace) -> None:
                 "\\usepackage[a4paper, left=3mm, top=3mm, bottom=3mm, right=3mm]{geometry}\n\n")
         out_file.write("\\begin{document}\n\n")
         out_file.write("\\footnotesize \n\n")
-    tex_info: str = df.to_latex(float_format='% 4.2f')
+    tex_info: str = df.to_latex(float_format='% 4.2f', index=False, escape=True)
     out_file.write(tex_info)
     if args.add_title:
         out_file.write("\n\\end{document}\n\n")

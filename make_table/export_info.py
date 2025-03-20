@@ -4,6 +4,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import Dict
 from typing import List
@@ -116,7 +117,8 @@ def process_docx(args: argparse.Namespace) -> None:
                 open(info_json_path), object_pairs_hook=OrderedDict)
             transformed: Dict[str, List[Any]] = transform_info(info_obj)
             pd_info: pd.DataFrame = pd.DataFrame.from_dict(transformed)
-            pandas2docx(pd_info, doc, heading=make_dataset_title(dataset_name), lvl=2)
+            pandas2docx(
+                    pd_info, doc, heading=make_dataset_title(dataset_name), lvl=2)
     doc.save(export_path)
 
 
@@ -153,7 +155,14 @@ def process_tex(args: argparse.Namespace) -> None:
                 open(info_json_path), object_pairs_hook=OrderedDict)
             transformed: Dict[str, List[Any]] = transform_info(info_obj)
             pd_info: pd.DataFrame = pd.DataFrame.from_dict(transformed)
-            tex_info: str = pd_info.to_latex(float_format='% 4.2f')
+            tex_info: str = pd_info.to_latex(
+                    float_format='% 4.2f', index=False, escape=True)
+
+            if args.add_title:
+                section_title: str = make_dataset_title(dataset_name)
+                out_file.write("\\normalsize\n\n")
+                out_file.write(f"\section{" + section_title + "}\n\n")
+
             out_file.write("\\footnotesize \n\n")
             out_file.write(tex_info)
             out_file.write("\n\n")

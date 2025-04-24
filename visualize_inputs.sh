@@ -26,7 +26,8 @@ folder_path="${experiment_root}/datasets"
 
 for set_name in "${items[@]}"; do
     if [ -d "$folder_path"/"$set_name" ]; then
-        $script_dir/make_input_graph.py -d $folder_path/$set_name -x "${export_root}"/graphs
+        $script_dir/make_color_input_graph.py -d $folder_path/$set_name -x "${export_root}"/graphs
+        $script_dir/make_bw_input_graph.py -d $folder_path/$set_name -x "${export_root}"/graphs
         $script_dir/make_timeline.py -d $folder_path/$set_name -x "${export_root}"/timeline
     fi
 done

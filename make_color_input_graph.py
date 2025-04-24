@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-""" Executable script to create visualization for input graph depicting vessel ways."""
+""" Executable script to create visualization for input graph
+depicting vessel ways. In color, for presentations.
+"""
 
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
@@ -96,14 +98,13 @@ def main(args: argparse.Namespace) -> None:
         port_color: str = geo2color[port.geography]
         graph.nodes[port.id_]['color'] = port_color
         nx.draw_networkx_nodes(graph, pos, nodelist=[port.id_], node_color=port_color)
-
     nx.draw_networkx_edges(graph, pos, edge_color=colors)
 
     export_path: str = os.path.abspath(args.export)
     if not os.path.exists(export_path):
         os.makedirs(export_path)
-    export_dot: str = os.path.join(export_path, '{}.dot'.format(dataset_name))
-    export_eps: str = os.path.join(export_path, '{}.eps'.format(dataset_name))
+    export_dot: str = os.path.join(export_path, 'clr_{}.dot'.format(dataset_name))
+    export_eps: str = os.path.join(export_path, 'clr_{}.eps'.format(dataset_name))
     write_dot(graph, export_dot)
     sp.call(['dot', '-Tps', export_dot, '-o', export_eps])
 

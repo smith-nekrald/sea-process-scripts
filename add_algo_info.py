@@ -6,6 +6,7 @@ long_output_file.txt and evaluation.log. Executable script.
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queensu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 from typing import TextIO
 from typing import Dict
@@ -125,6 +126,8 @@ def process_long(args: argparse.Namespace) -> None:
                 launch_dict["full_profit"] = full_profit
                 launch_dict["spot_profit"] = spot_profit
                 launch_dict["allotment_profit"] = allot_profit
+                launch_dict["allotment_to_spot_revenue_ratio"] = (
+                        float(allot_profit) / float(spot_profit))
                 launch_dict["container_profit"] = cont_profit
                 launch_dict["empty_container_profit"] = empty_cont_profit
                 launch_dict["empty_container_sum"] = empty_cont_sum

@@ -21,7 +21,7 @@ for dataset_path in "$storage_root"/*/
 do
     dataset=`basename "$dataset_path"` 
     mkdir -p "$export_root"/images/"$dataset"/{behavior,box,bar}
-    mkdir -p "$export_root"/images/"$dataset"/{convergence,predicted_obtained,bar}
+    mkdir -p "$export_root"/images/"$dataset"/{convergence,predicted_obtained,timing}
     "$script_dir"/img_make/predicted_obtained_plot.py -d "$storage_root/$dataset" \
         -x "$export_root/images/$dataset/predicted_obtained/"  &
     "$script_dir"/img_make/behavior_plot.py -d "$storage_root/$dataset" \

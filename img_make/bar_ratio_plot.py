@@ -74,7 +74,8 @@ def main(args: argparse.Namespace) -> None:
                 spot_to_allotment_revenue_ratio.append(spot_revenue / allotment_revenue)
                 allotment_fraction.append(allotment_revenue / (spot_revenue + allotment_revenue))
                 spot_fraction.append(spot_revenue / (spot_revenue + allotment_revenue))
-                keys.append(algo)
+                algo_label: str = algo.replace("+", "\n")
+                keys.append(algo_label)
 
     df: pd.DataFrame = pd.DataFrame.from_dict({
         'Algorithm': keys,
@@ -98,9 +99,9 @@ def main(args: argparse.Namespace) -> None:
 
     hatches: list[str] = ['-', '+', 'x', '\\', '*', 'o']
     algo_count: int = len(set(keys))
+    sns.set_theme(style="white", font_scale=2.2)
     fn: str; key_y: str
     for fn, key_y in zip(fn_keys, y_keys):
-        sns.set_theme(style="white")
         bar_plot: Any = sns.barplot(x='Algorithm', y=key_y, data=df)
         idx: int; bar: Any
         for idx, bar in enumerate(bar_plot.patches):
@@ -108,8 +109,8 @@ def main(args: argparse.Namespace) -> None:
             bar.set_edgecolor('black')
             bar.set_facecolor('white')
             bar.set_hatch(hatches[idx % algo_count])
+        plt.gcf().set_size_inches(w=16.5, h=11.5)
         bar_plot.set_title(make_dataset_title(dataset_name) + " \n " + key_y)
-        plt.gcf().set_size_inches(w=14.7, h=9.27)
         plt.savefig(os.path.join(export_path, fn.format(dataset_name)))
         plt.clf()
 

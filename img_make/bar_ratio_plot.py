@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 
+""" Executable script to create bar plots for revenue ratios and fractions. """
+
+# Author: Aliaksandr Nekrashevich
+# Email: aliaksandr.nekrashevich@queensu.ca
+# (c) Smith School of Business, 2025
+
 from typing import Dict
 from typing import Any
 from typing import List
@@ -99,6 +105,8 @@ def main(args: argparse.Namespace) -> None:
         idx: int; bar: Any
         for idx, bar in enumerate(bar_plot.patches):
             assert algo_count < len(hatches)
+            bar.set_edgecolor('black')
+            bar.set_facecolor('white')
             bar.set_hatch(hatches[idx % algo_count])
         bar_plot.set_title(make_dataset_title(dataset_name) + " \n " + key_y)
         plt.gcf().set_size_inches(w=14.7, h=9.27)

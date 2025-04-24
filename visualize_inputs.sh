@@ -5,6 +5,7 @@
 # Author: Aliaksandr Nekrashevich
 # Email: aliaksandr.nekrashevich@queenu.ca
 # (c) Smith School of Business, 2023
+# (c) Smith School of Business, 2025
 
 set -uexo pipefail
 
